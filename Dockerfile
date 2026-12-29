@@ -66,6 +66,9 @@ COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/index ./index
 COPY docker-entrypoint.sh /usr/local/bin/
 
+# Běh npm nepotřebuje a skener hlásí zranitelnosti jeho přibalených závislostí.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh && mkdir -p /data
 
 VOLUME ["/data"]
