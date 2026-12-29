@@ -5,3 +5,9 @@ allowBuilds:
   # Bez tohohle řádku pnpm instalační skript nespustí, binding nevznikne
   # a modul spadne až za běhu.
   better-sqlite3: true
+
+# svgo 4 drží css-select 6 se zranitelným domutils 3; po vydání svgo s css-select 7 smazat.
+overrides:
+  "svgo>css-select": ^7.0.0
+  # Volitelný peer better-authu; účty jsou v SQLite.
+  mongodb: "-"
