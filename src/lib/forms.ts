@@ -83,6 +83,9 @@ export async function sendForm(to: string, page: string, fields: FieldValue[]) {
 /** Stejný formulář Ecomailu, jaký používal widget na původním webu. */
 const ECOMAIL = 'https://debatovani.ecomailapp.cz/public/subscribe/7/c01458c4e85a58f0047857fac06ae283';
 
+/** Ecomail opakované přihlášení hlásí jako chybu a pozná se jen podle textu. */
+const ALREADY_SUBSCRIBED = /již registrován/i;
+
 export async function subscribe(email: string, lang: string): Promise<boolean> {
 	const response = await fetch(`${process.env.NEWSLETTER_URL ?? ECOMAIL}?source=basic&ln=${lang}`, {
 		method: 'POST',
@@ -91,8 +94,9 @@ export async function subscribe(email: string, lang: string): Promise<boolean> {
 	});
 	if (!response.ok) return false;
 	const result = (await response.json()) as { success?: boolean; message?: string };
-	if (result.success !== true) console.warn('[newsletter] Ecomail přihlášení odmítl:', result.message);
-	return result.success === true;
+	if (result.success === true || ALREADY_SUBSCRIBED.test(result.message ?? '')) return true;
+	console.warn('[newsletter] Ecomail přihlášení odmítl:', result.message);
+	return false;
 }
 
 /** Zpět na stránku, ze které formulář přišel. Cizí adresa skončí na úvodní stránce. */
