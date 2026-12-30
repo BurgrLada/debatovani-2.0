@@ -86,11 +86,12 @@ const ECOMAIL = 'https://debatovani.ecomailapp.cz/public/subscribe/7/c01458c4e85
 export async function subscribe(email: string, lang: string): Promise<boolean> {
 	const response = await fetch(`${process.env.NEWSLETTER_URL ?? ECOMAIL}?source=basic&ln=${lang}`, {
 		method: 'POST',
-		body: new URLSearchParams({ 'ecmw[email]': email }),
+		body: new URLSearchParams({ email, updateExisting: 'false' }),
 		signal: AbortSignal.timeout(10_000),
 	});
 	if (!response.ok) return false;
-	const result = (await response.json()) as { success?: boolean };
+	const result = (await response.json()) as { success?: boolean; message?: string };
+	if (result.success !== true) console.warn('[newsletter] Ecomail přihlášení odmítl:', result.message);
 	return result.success === true;
 }
 

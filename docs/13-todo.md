@@ -10,7 +10,7 @@ je v nastavení webu prázdná, takže odeslání návštěvníka jen přenese n
 `/kontakt/newsletter/` a **e-mail se nikam neposílá** — pole schválně nemá
 `name`, aby se nedostal ani do adresy.
 
-Dnešní web používá **Ecomail** (widget posílá pole `ecmw[email]`). Až bude
+Dnešní web používá **Ecomail** (widget posílá pole `email`, předponu `ecmw[…]` před odesláním odstraní). Až bude
 známý endpoint, stačí vyplnit „Kam se přihlášení odesílá“ a „Název pole
 s e-mailem“ v nastavení webu ([04-otazky.md](04-otazky.md), otázka 16).
 
