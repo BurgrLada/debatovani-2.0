@@ -17,6 +17,7 @@
 import './env';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { indexDir } from './db';
 import { commitMessage } from './editor';
 import { invalidateRenderCache } from './render-cache';
 
@@ -50,7 +51,8 @@ export function safeMediaPath(input: string | null | undefined): string {
 		return '';
 	}
 
-	if (path.includes('\\') || path.split('/').some((part) => part === '..' || part === '.')) {
+	// `%2e%2e` by `fetch` v adrese GitHub API převedl na `..`.
+	if (/[\\%?#\x00-\x1f]/.test(path) || path.split('/').some((part) => part === '..' || part === '.')) {
 		throw new Error(`Nepřípustná cesta v knihovně médií: ${input}`);
 	}
 
@@ -75,6 +77,15 @@ const CONTENT_TYPES: Record<string, string> = {
 	webp: 'image/webp',
 	xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
+
+const EXTRA_UPLOADS = ['csv', 'mp3', 'mp4', 'odp', 'ods', 'odt', 'ppt', 'pptx', 'txt', 'xls', 'zip'];
+
+/** HTML a skripty sem nesmí: běžely by na stejné doméně jako administrace. */
+export function isAllowedUpload(filename: string): boolean {
+	const ext = filename.split('.').pop()?.toLowerCase() ?? '';
+
+	return Object.hasOwn(CONTENT_TYPES, ext) || EXTRA_UPLOADS.includes(ext);
+}
 
 export function contentTypeFor(filename: string): string {
 	const ext = filename.split('.').pop()?.toLowerCase() ?? '';
@@ -145,6 +156,7 @@ async function github(path: string, init: RequestInit = {}): Promise<Response> {
 	const { token } = githubConfig();
 
 	return fetch(`https://api.github.com${path}`, {
+		signal: AbortSignal.timeout(30_000),
 		...init,
 		headers: {
 			accept: 'application/vnd.github+json',
@@ -159,9 +171,11 @@ async function github(path: string, init: RequestInit = {}): Promise<Response> {
 
 type GithubContent = { type: string; name: string; path: string; size: number; sha: string };
 
+const encodePath = (path: string) => path.split('/').map(encodeURIComponent).join('/');
+
 function contentsUrl(path: string): string {
 	const { owner, repo, branch } = githubConfig();
-	const full = path ? `${REPO_PREFIX}/${path}` : REPO_PREFIX;
+	const full = path ? `${REPO_PREFIX}/${encodePath(path)}` : REPO_PREFIX;
 
 	return `/repos/${owner}/${repo}/contents/${full}?ref=${encodeURIComponent(branch)}`;
 }
@@ -208,6 +222,23 @@ async function githubSha(path: string): Promise<string | undefined> {
 	return Array.isArray(body) ? undefined : body.sha;
 }
 
+/**
+ * Veřejné `/media/…` čte web z disku, na GitHub se neptá. Nahraný soubor se
+ * proto ukládá i tam, a vedle indexu (`INDEX_DIR/media`), odkud ho start
+ * kontejneru vrátí (`docker-entrypoint.sh`).
+ */
+const servedPaths = (path: string) => [
+	join('dist/client', MEDIA_ROOT, path),
+	join(indexDir(), MEDIA_ROOT, path),
+];
+
+async function publish(path: string, bytes: Uint8Array): Promise<void> {
+	for (const target of servedPaths(path)) {
+		await mkdir(dirname(target), { recursive: true });
+		await writeFile(target, bytes);
+	}
+}
+
 /* ---------- Veřejné rozhraní ---------- */
 
 /**
@@ -243,7 +274,7 @@ export async function readMedia(path: string): Promise<ArrayBuffer> {
 
 	const { owner, repo, branch } = githubConfig();
 	const response = await github(
-		`/repos/${owner}/${repo}/contents/${REPO_PREFIX}/${path}?ref=${encodeURIComponent(branch)}`,
+		`/repos/${owner}/${repo}/contents/${REPO_PREFIX}/${encodePath(path)}?ref=${encodeURIComponent(branch)}`,
 		{ headers: { accept: 'application/vnd.github.raw' } },
 	);
 
@@ -255,10 +286,6 @@ export async function readMedia(path: string): Promise<ArrayBuffer> {
 }
 
 export async function writeMedia(path: string, bytes: Uint8Array): Promise<void> {
-	// Nahraný soubor se může objevit na stránce, která už je v cache —
-	// třeba když redaktor vymění logo v nastavení webu.
-	invalidateRenderCache(`nahráno ${path}`);
-
 	if (isLocal) {
 		await mkdir(dirname(localPath(path)), { recursive: true });
 		await writeFile(localPath(path), bytes);
@@ -269,7 +296,7 @@ export async function writeMedia(path: string, bytes: Uint8Array): Promise<void>
 	const { owner, repo, branch } = githubConfig();
 	const sha = await githubSha(path);
 
-	const response = await github(`/repos/${owner}/${repo}/contents/${REPO_PREFIX}/${path}`, {
+	const response = await github(`/repos/${owner}/${repo}/contents/${REPO_PREFIX}/${encodePath(path)}`, {
 		method: 'PUT',
 		body: JSON.stringify({
 			message: commitMessage(`media: nahrání ${path}`),
@@ -282,11 +309,12 @@ export async function writeMedia(path: string, bytes: Uint8Array): Promise<void>
 	if (!response.ok) {
 		throw new Error(`GitHub API ${response.status} při nahrávání ${path}: ${await response.text()}`);
 	}
+
+	await publish(path, bytes);
+	invalidateRenderCache(`nahráno ${path}`);
 }
 
 export async function removeMedia(path: string): Promise<void> {
-	invalidateRenderCache(`smazáno ${path}`);
-
 	if (isLocal) {
 		await rm(localPath(path), { force: true });
 
@@ -301,7 +329,7 @@ export async function removeMedia(path: string): Promise<void> {
 		return;
 	}
 
-	const response = await github(`/repos/${owner}/${repo}/contents/${REPO_PREFIX}/${path}`, {
+	const response = await github(`/repos/${owner}/${repo}/contents/${REPO_PREFIX}/${encodePath(path)}`, {
 		method: 'DELETE',
 		body: JSON.stringify({ message: commitMessage(`media: smazání ${path}`), sha, branch }),
 	});
@@ -309,4 +337,9 @@ export async function removeMedia(path: string): Promise<void> {
 	if (!response.ok) {
 		throw new Error(`GitHub API ${response.status} při mazání ${path}: ${await response.text()}`);
 	}
+
+	for (const target of servedPaths(path)) {
+		await rm(target, { force: true });
+	}
+	invalidateRenderCache(`smazáno ${path}`);
 }

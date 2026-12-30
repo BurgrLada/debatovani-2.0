@@ -48,10 +48,8 @@ RUN pnpm prune --prod
 
 FROM node:24-bookworm-slim AS runtime
 
-# Index leží **uvnitř kontejneru**, ne na volume: je to artefakt buildu,
-# odvozený z gitu. Každý kontejner tak má vlastní kopii a rolling update
-# (nový kontejner vedle starého) si nemá s čím kolidovat. Na volume zbývá
-# jediný soubor, který se opravdu nesmí ztratit — `auth.sqlite`.
+# Index z buildu je jen výchozí stav. Start si ho zkopíruje na volume do složky
+# podle verze obsahu, aby úpravy redakce přežily i znovuvytvoření kontejneru.
 ENV NODE_ENV=production \
 	HOST=0.0.0.0 \
 	PORT=4321 \
@@ -68,6 +66,9 @@ COPY docker-entrypoint.sh /usr/local/bin/
 
 # Běh npm nepotřebuje a skener hlásí zranitelnosti jeho přibalených závislostí.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
+# Otisk obsahu v image. Podle něj start pozná, jestli jsou uložené úpravy z téže verze.
+RUN sha256sum index/index-*.sqlite | sha256sum | cut -c1-16 > verze-obsahu
 
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh && mkdir -p /data
 

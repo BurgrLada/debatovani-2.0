@@ -66,6 +66,9 @@ function authOptions(): BetterAuthOptions {
 			},
 		},
 
+		// Nastavuje nginx. Bez toho by měli všichni jeden společný limit pokusů.
+		advanced: { ipAddress: { ipAddressHeaders: ['x-real-ip'] } },
+
 		// Účet nejde spárovat s jiným poskytovatelem — dvojí cesta dovnitř
 		// by obcházela kontrolu domény.
 		account: { accountLinking: { enabled: false } },
@@ -146,6 +149,10 @@ export async function authorizeEditor(headers: Headers): Promise<EditorAuth> {
 
 	return { ok: true, editor: { name: session.user.name, email: session.user.email } };
 }
+
+/** Kdo smí vidět rozpracovaný obsah. */
+export const canPreview = async (headers: Headers): Promise<boolean> =>
+	process.env.TINA_PUBLIC_IS_LOCAL === 'true' || (await authorizeEditor(headers)).ok;
 
 let schemaReady: Promise<void> | undefined;
 

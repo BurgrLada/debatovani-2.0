@@ -16,7 +16,7 @@ const lang = 'en' as const;
 const path = 'home';
 const page = await getPage(path, lang);
 const data = page.data?.page;
-if (!data) return new Response('Not Found', { status: 404 });
+if (!data) return new Response(null, { status: 404 });
 ---
 <Base
 	lang={lang}

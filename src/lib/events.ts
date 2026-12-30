@@ -5,8 +5,8 @@
  * widgetu. Tady je to oddělená vrstva, protože podle docs/04 (otázka 6) je
  * portál rozšíření — obsahový model webu se od něj nesmí odvozovat.
  *
- * Data se načtou při buildu (kvůli SEO a chodu bez JS) a komponenta si je na
- * klientovi znovu ověří, aby statická stránka neukazovala prošlé termíny.
+ * Soubor se používá na serveru i v prohlížeči. Stránky na serveru berou akce
+ * přes `events-server.ts`.
  */
 
 export const EVENTS_ENDPOINT = 'https://api-prod.debata21.cz/api/event';
@@ -49,30 +49,35 @@ export const normalizeEvent = (event: Debata21Event, lang = 'cs'): DebateEvent =
 	start: event.beginning ?? null,
 	end: event.end ?? null,
 	deadline: event.soft_deadline ?? event.hard_deadline ?? null,
-	url: `https://portal.debatovani.cz/event/${event.id}`,
+	url: `https://greybox.debatovani.cz/turnaje/${event.id}`,
 });
 
-/**
- * Načte nadcházející akce. Selhání API nesmí shodit build ani stránku —
- * vrací se prázdný seznam a blok se prostě nevykreslí.
- */
-export async function fetchEvents(lang = 'cs'): Promise<DebateEvent[]> {
+/** `null` znamená, že API neodpovědělo. Prázdný seznam je platná odpověď. */
+export async function loadPayload(timeout = 10_000): Promise<Debata21Event[] | null> {
 	try {
 		const response = await fetch(EVENTS_ENDPOINT, {
 			headers: { Accept: 'application/json' },
-			signal: AbortSignal.timeout(10_000),
+			signal: AbortSignal.timeout(timeout),
 		});
-		if (!response.ok) return [];
+		if (!response.ok) return null;
 		const payload: unknown = await response.json();
-		if (!Array.isArray(payload)) return [];
-		return payload
-			.map((event) => normalizeEvent(event as Debata21Event, lang))
-			.filter((event) => event.title)
-			.sort((a, b) => (a.start ?? '').localeCompare(b.start ?? ''));
+		return Array.isArray(payload) ? (payload as Debata21Event[]) : null;
 	} catch {
-		return [];
+		return null;
 	}
 }
+
+const DAY = 24 * 60 * 60_000;
+
+/** Akce, které ještě neskončily, od nejbližší. */
+export const toEvents = (payload: Debata21Event[], lang = 'cs', now = Date.now()): DebateEvent[] =>
+	payload
+		.map((event) => normalizeEvent(event, lang))
+		.filter((event) => {
+			const end = Date.parse(event.end ?? event.start ?? '');
+			return event.title && !(end + DAY < now);
+		})
+		.sort((a, b) => (a.start ?? '').localeCompare(b.start ?? ''));
 
 const MONTHS = [
 	'ledna', 'února', 'března', 'dubna', 'května', 'června',

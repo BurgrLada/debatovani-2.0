@@ -2,16 +2,17 @@
 /**
  * Stránka nenalezena.
  *
- * Web je statický, takže existuje jediný `404.html` pro obě jazykové větve —
- * hosting neumí vybrat variantu podle prefixu. Obě znění se proto vykreslí
- * do stránky a to nesprávné se schová; skript pak podle adresy prohodí, co je
- * vidět. Bez JS zůstane vidět čeština, což je výchozí jazyk webu.
+ * Astro ji vykreslí za každou prázdnou odpověď se stavem 404. Je jedna pro obě
+ * jazykové větve: vykreslí se obě znění a skript podle adresy prohodí, co je
+ * vidět. Bez JS zůstane čeština.
  */
 import Base from '../layouts/Base.astro';
 import Container from '../components/ui/Container.astro';
 import Heading from '../components/ui/Heading.astro';
 import Button from '../components/ui/Button.astro';
 import { DEFAULT_LANG, LANGS, localizeHref, t } from '../lib/i18n';
+
+export const prerender = false;
 ---
 <Base title={t(DEFAULT_LANG).notFoundTitle} noindex>
 	<Container class="py-24 text-center">

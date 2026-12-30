@@ -17,7 +17,7 @@
  * adaptér ze souborového systému dřív, než se sem požadavek dostane.
  */
 import type { MiddlewareHandler } from 'astro';
-import { getCached, setCached } from './lib/render-cache';
+import { cacheGeneration, getCached, setCached } from './lib/render-cache';
 
 /** Cesty, které patří administraci, ne veřejnému webu. */
 const PRIVATE_PREFIXES = ['/admin', '/api/', '/tina-island'];
@@ -41,9 +41,10 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
 		});
 	}
 
+	const generation = cacheGeneration();
 	const response = await next();
 
-	if (response.status !== 200) {
+	if (response.status !== 200 || response.headers.get('cache-control')?.includes('no-store')) {
 		return response;
 	}
 
@@ -59,7 +60,10 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
 	// přečíst jen jednou.
 	const body = await response.text();
 
-	setCached(url.pathname, { body, contentType });
+	// Uložení během vykreslování: stránka může nést starý obsah, do cache nesmí.
+	if (generation === cacheGeneration()) {
+		setCached(url.pathname, { body, contentType });
+	}
 
 	const headers = new Headers(response.headers);
 	headers.set('x-render-cache', 'miss');

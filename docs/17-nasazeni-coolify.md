@@ -70,7 +70,7 @@ Coolify u každé proměnné nabízí přepínač **Build Variable?**. Rozlišen
 
 **Na volume patří jediný soubor: `auth.sqlite`** — účty a relace. Je to jediná věc v celém nasazení, která není odvozená z něčeho jiného. Bez volume by po každém restartu odešlo přihlášení celé redakce.
 
-Index (`index-<větev>.sqlite`) je naopak **uvnitř kontejneru**, v `/app/index`, protože je to artefakt buildu: vzniká z gitu při `tinacms build` a jeho ztráta znamená přeindexování, ne ztrátu dat. Restart ho tím vrací do stavu posledního nasazení — úpravy, které redakce mezitím uložila, jsou v gitu a vrátí se příštím buildem.
+Index (`index-<větev>.sqlite`) vzniká při buildu a leží v image. Start kontejneru si ho zkopíruje na volume do `/data/obsah/<verze>/`, kam se ukládají i média nahraná z administrace. Verze je otisk indexu, takže **stejný image po restartu i znovuvytvoření kontejneru naváže na uložené úpravy** a nový image začne z obsahu, ze kterého vznikl. Proto se musí buildit z aktuálního `main`.
 
 Že index **není** na volume, je zároveň hlavní pojistka proti rolling update — viz sekce 6.
 
@@ -80,7 +80,7 @@ Coolify umí při nasazení spustit nový kontejner vedle starého a starý zast
 
 **Podstatný je ten překryv:** krátce běží dva procesy a oba mají připojený týž volume. Kdyby na něm ležel index, nový kontejner by staršímu přepsal soubor pod rukama i s jeho žurnálem. To už není `SQLITE_BUSY`, to je poškození.
 
-**Řeší to umístění indexu, ne vypnutý přepínač.** Když má každý kontejner index u sebe (`INDEX_DIR=/app/index`), překryv nikoho nezajímá: sdílený zůstane jen `auth.sqlite`, a souběžný přístup dvou procesů k jednomu SQLite souboru na lokálním disku je přesně to, na co je SQLite v režimu WAL stavěná.
+**Řeší to umístění indexu, ne vypnutý přepínač.** Když má každá verze obsahu index ve vlastní složce, překryv dvou různých verzí nikoho nezajímá: sdílený zůstane jen `auth.sqlite`, a souběžný přístup dvou procesů k jednomu SQLite souboru na lokálním disku je přesně to, na co je SQLite v režimu WAL stavěná.
 
 Spoléhat místo toho na vypnutý health check by bylo křehké — `HEALTHCHECK` je součástí Dockerfilu a Coolify si ho najde sám (`custom_healthcheck_found`), takže by se rolling update mohl zapnout, aniž by kdokoli cokoli přepnul.
 
@@ -107,7 +107,7 @@ Ověřeno lokálně proti stejnému image; na produkci by mělo vyjít totéž:
 | `POST /api/tina/gql` bez relace | **401** |
 | `GET /api/media/list` bez relace | **401** |
 | `GET /2026/08/21/nabor-do-ntc-pro-sezonu-2026-27/` | **301** na `/aktuality/…` |
-| restart kontejneru | `auth.sqlite` zůstane, index se obnoví, web běží |
+| restart kontejneru | `auth.sqlite`, index i nahraná média zůstanou, web běží |
 
 Poslední řádek stojí za skutečné vyzkoušení, ne jen odškrtnutí — je to jediná zkouška, která ověří, že volume je opravdu připojený.
 

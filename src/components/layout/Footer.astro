@@ -18,6 +18,8 @@ import { Icon } from 'astro-icon/components';
 import { tinaField } from '@tinacms/astro/tina-field';
 import Container from '../ui/Container.astro';
 import Button from '../ui/Button.astro';
+import FormStatus from '../ui/FormStatus.astro';
+import { HONEYPOT } from '../../lib/forms';
 import type { CmsGlobal } from '../../lib/data';
 
 interface Props {
@@ -87,10 +89,17 @@ const placeholder = footer?.newsletterPlaceholder || 'Vložte Váš e-mail';
 						</h2>
 					)}
 					<form
+						id="newsletter"
 						method={configured ? 'post' : 'get'}
 						action={footer.newsletterAction || footer.newsletterHref || undefined}
-						class="mt-5 flex flex-col gap-3"
+						class="mt-5 flex scroll-mt-32 flex-col gap-3"
 					>
+						<FormStatus kind="newsletter" />
+						{configured && (
+							<div hidden>
+								<label>Web <input type="text" name={HONEYPOT} tabindex="-1" autocomplete="off" /></label>
+							</div>
+						)}
 						<label class="sr-only" for="newsletter-email">{placeholder}</label>
 						<input
 							id="newsletter-email"
@@ -100,7 +109,7 @@ const placeholder = footer?.newsletterPlaceholder || 'Vložte Váš e-mail';
 							required={configured}
 							class="w-full rounded-button border border-black/25 bg-white px-4 py-2.5 text-copy"
 						/>
-						<Button variant="lime" size="sm" class="self-start">
+						<Button type="submit" variant="lime" size="sm" class="self-start">
 							{footer.newsletterLabel || 'Odebírejte nyní'}
 						</Button>
 					</form>

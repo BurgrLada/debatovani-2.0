@@ -21,6 +21,7 @@ import {
 import databaseClient from '../../../../tina/__generated__/databaseClient';
 import { authorizeEditor } from '../../../lib/auth';
 import { runWithEditor, setEditor } from '../../../lib/editor';
+import { cacheGeneration, invalidateRenderCache } from '../../../lib/render-cache';
 
 export const prerender = false;
 
@@ -101,8 +102,14 @@ export const ALL: APIRoute = async ({ request, url }) => {
 
 	// Kontext se otevře prázdný — kdo požadavek poslal, se zjistí až uvnitř
 	// handleru v `isAuthorized`, které do něj redaktora doplní.
+	const generation = cacheGeneration();
 	await runWithEditor(() => handler(req, res as unknown as ServerResponse));
 	await done;
+
+	// `tina/database.ts` zahazuje cache po commitu, ale Tina píše do indexu až potom.
+	if (generation !== cacheGeneration()) {
+		invalidateRenderCache('obsah zapsán do indexu');
+	}
 
 	return new Response(chunks.join(''), {
 		status: res.statusCode,

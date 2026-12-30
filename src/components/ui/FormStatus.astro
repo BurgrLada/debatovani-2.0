@@ -1,0 +1,21 @@
+---
+import { langFromPath, t } from '../../lib/i18n';
+
+interface Props { kind: 'formular' | 'newsletter'; id?: string }
+
+const { kind, id } = Astro.props;
+const strings = t(langFromPath(Astro.url.pathname));
+const params = Astro.url.searchParams;
+const state = (params.get('f') ?? id) === id ? params.get(kind) : null;
+const message =
+	state === 'ok'
+		? strings[kind === 'formular' ? 'formSent' : 'newsletterDone']
+		: state === 'limit'
+			? strings.formLimit
+			: state === 'chyba'
+				? strings[kind === 'formular' ? 'formFailed' : 'newsletterFailed']
+				: undefined;
+---
+{message && (
+	<p role="status" class="rounded-button bg-white p-3 font-bold text-copy">{message}</p>
+)}

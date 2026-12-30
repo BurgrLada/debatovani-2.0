@@ -30,6 +30,11 @@ const MAX_ENTRIES = 1500;
 
 const cache = new Map<string, Entry>();
 
+let generation = 0;
+
+/** Mění se s každým zahozením. Podle ní se pozná vykreslení zahájené před změnou obsahu. */
+export const cacheGeneration = () => generation;
+
 let hits = 0;
 let misses = 0;
 
@@ -69,6 +74,7 @@ export function setCached(key: string, entry: Entry): void {
 export function invalidateRenderCache(reason: string): void {
 	const size = cache.size;
 
+	generation += 1;
 	cache.clear();
 
 	for (const hook of hooks) {

@@ -46,6 +46,14 @@ export default defineConfig({
 		tina(),
 	],
 	build: { inlineStylesheets: 'always' },
+	// Bez toho Astro za nginxem nevěří hlavičkám X-Forwarded-*, má se za
+	// http://localhost a kontrola původu odmítne každý formulář (403).
+	security: {
+		allowedDomains: [
+			{ protocol: 'https', hostname: 'debatovani.cz' },
+			{ protocol: 'https', hostname: 'www.debatovani.cz' },
+		],
+	},
 	image: {
 		layout: 'constrained',
 		remotePatterns: [{ protocol: 'https', hostname: 'assets.tina.io' }],

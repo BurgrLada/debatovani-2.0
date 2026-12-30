@@ -18,7 +18,7 @@ const path = (Astro.params.path ?? '').toString();
 const [page, translated] = await Promise.all([getPage(path, lang), listPages('cs')]);
 const translatedPath = translated.some((item) => item.path === path) ? `/${path}/` : null;
 const data = page.data?.page;
-if (!data) return new Response('Not Found', { status: 404 });
+if (!data) return new Response(null, { status: 404 });
 ---
 <Base
 	lang={lang}

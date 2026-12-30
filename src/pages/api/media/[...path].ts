@@ -21,6 +21,7 @@ import { authorizeEditor } from '../../../lib/auth';
 import { runAsEditor, type Editor } from '../../../lib/editor';
 import {
 	contentTypeFor,
+	isAllowedUpload,
 	listMedia,
 	publicMediaUrl,
 	readMedia,
@@ -129,6 +130,10 @@ export const ALL: APIRoute = async ({ request, params, url }) => {
 
 			const filename = slugifyFilename(file.name);
 			const path = directory ? `${directory}/${filename}` : filename;
+
+			if (!isAllowedUpload(filename)) {
+				return json({ error: 'Tenhle typ souboru nejde nahrát.' }, 415);
+			}
 
 			const bytes = new Uint8Array(await file.arrayBuffer());
 			await withEditor(() => writeMedia(path, bytes));

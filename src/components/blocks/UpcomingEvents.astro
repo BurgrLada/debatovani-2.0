@@ -2,14 +2,14 @@
 /**
  * Výpis nadcházejících akcí z `debata21` API.
  *
- * Seznam se vykreslí při buildu, takže funguje bez JS a je ve zdroji stránky
- * pro vyhledávače. Protože je web statický a akce se mění častěji než se
- * buildí, skript na klientovi seznam po načtení ještě aktualizuje.
+ * Seznam se vykreslí na serveru, takže funguje bez JS a je ve zdroji stránky
+ * pro vyhledávače. Skript v prohlížeči ho po načtení ještě aktualizuje.
  */
 import { tinaField } from '@tinacms/astro/tina-field';
 import Section from '../ui/Section.astro';
 import Heading from '../ui/Heading.astro';
-import { fetchEvents, formatDateRange, EVENTS_ENDPOINT } from '../../lib/events';
+import { formatDateRange, EVENTS_ENDPOINT } from '../../lib/events';
+import { upcomingEvents } from '../../lib/events-server';
 import { langFromPath, t } from '../../lib/i18n';
 import type { UpcomingEventsBlock } from '../../lib/data';
 
@@ -19,7 +19,7 @@ const { data } = Astro.props;
 const lang = langFromPath(Astro.url.pathname);
 const strings = t(lang);
 const limit = data.limit ?? undefined;
-const all = await fetchEvents(lang);
+const all = await upcomingEvents(lang);
 const events = limit ? all.slice(0, limit) : all;
 const emptyText = data.emptyText || strings.noEvents;
 ---
@@ -87,16 +87,17 @@ const emptyText = data.emptyText || strings.noEvents;
 </Section>
 
 <script>
-	import { fetchEvents, formatDateRange } from '../../lib/events';
+	import { formatDateRange, loadPayload, toEvents } from '../../lib/events';
 
-	// Statický build může být starý; po načtení stránky si seznam ověříme.
 	for (const root of document.querySelectorAll<HTMLElement>('[data-events-root]')) {
 		const limitAttr = root.dataset.limit;
 		const limit = limitAttr ? Number(limitAttr) : undefined;
 		const lang = root.dataset.lang ?? 'cs';
 		const signUp = root.dataset.signup ?? 'Přihlásit se';
 
-		fetchEvents(lang).then((all) => {
+		loadPayload().then((payload) => {
+			if (!payload) return;
+			const all = toEvents(payload, lang);
 			const events = limit ? all.slice(0, limit) : all;
 			if (events.length === 0) {
 				root.innerHTML = `<p class="text-center text-muted"></p>`;

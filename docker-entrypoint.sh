@@ -1,37 +1,36 @@
 #!/bin/sh
-# Start kontejneru: ověřit, že je z čeho odpovídat, a spustit Node proces.
+# Start kontejneru: připravit obsah na volume a spustit Node proces.
 #
-# Dva SQLite soubory, dvě různé životnosti:
+#   $DATA_DIR/auth.sqlite       účty a relace, schéma si doplní better-auth sám
+#   $DATA_DIR/obsah/<verze>/    index obsahu a média nahraná z administrace
 #
-#   $DATA_DIR/auth.sqlite            účty a relace. Na persistentním volume —
-#                                    kdyby se ztratil, redakce se odhlásí.
-#                                    Schéma si při prvním přihlášení doplní
-#                                    better-auth sám.
-#   $INDEX_DIR/index-<větev>.sqlite  index obsahu. **Uvnitř kontejneru**,
-#                                    protože je odvozený z gitu a vzniká při
-#                                    buildu. Restart ho tím vrací do stavu
-#                                    posledního nasazení; úpravy, které mezitím
-#                                    redakce uložila, jsou v gitu a vrátí se
-#                                    příštím buildem.
-#
-# Index schválně **není** na volume: Coolify při rolling update pouští nový
-# kontejner vedle starého a oba by na týž soubor sáhly. Takhle má každý
-# kontejner vlastní a překryv nikoho nezajímá.
+# Verze je otisk indexu z buildu. Stejný image tak po znovuvytvoření kontejneru
+# naváže na uložené úpravy, nový image začne z vlastního obsahu. Proto se musí
+# buildit z aktuálního `main`, kam administrace úpravy commituje.
 set -e
 
 : "${DATA_DIR:=/data}"
-: "${INDEX_DIR:=/app/index}"
 : "${GITHUB_BRANCH:=main}"
 
-mkdir -p "$DATA_DIR"
+OBSAH="$DATA_DIR/obsah/$(cat verze-obsahu)"
+SOUBOR="index-${GITHUB_BRANCH}.sqlite"
+mkdir -p "$OBSAH"
 
-INDEX="${INDEX_DIR}/index-${GITHUB_BRANCH}.sqlite"
+if [ ! -f "$OBSAH/$SOUBOR" ] && [ -f "index/$SOUBOR" ]; then
+	cp "index/$SOUBOR" "$OBSAH/$SOUBOR.novy"
+	mv "$OBSAH/$SOUBOR.novy" "$OBSAH/$SOUBOR"
+fi
 
-if [ -f "$INDEX" ]; then
-	echo "[start] Index: $INDEX ($(du -h "$INDEX" | cut -f1))"
+if [ -d "$OBSAH/media" ]; then
+	cp -R "$OBSAH/media/." dist/client/media/
+fi
+
+if [ -f "$OBSAH/$SOUBOR" ]; then
+	echo "[start] Index: $OBSAH/$SOUBOR ($(du -h "$OBSAH/$SOUBOR" | cut -f1))"
 else
-	echo "[start] VAROVÁNÍ: chybí $INDEX — administrace nebude mít obsah."
+	echo "[start] VAROVÁNÍ: chybí $SOUBOR, administrace nebude mít obsah."
 	echo "[start] Buildil se image s jinou větví, než je GITHUB_BRANCH=$GITHUB_BRANCH?"
 fi
 
+export INDEX_DIR="$OBSAH"
 exec node dist/server/entry.mjs
