@@ -105,7 +105,7 @@ const escapeBraces = (markdown) => markdown.replace(/([{}])/g, '\\$1');
 const toMarkdown = (html) =>
 	escapeBraces(
 		turndown.turndown(stripNonContent(deobfuscateEmails(rewritePostLinks(html ?? ''))))
-			.replace(/(?<!^[ \t]*)(\d)\\\./gm, '$1.')
+			.replace(/(?<!^[ \t]*(?:>[ \t]*|[-*+][ \t]+|\d+\.[ \t]+)*\d*)(\d)\\\./gm, '$1.')
 			.replace(/\n{3,}/g, '\n\n')
 			.trim(),
 	);
@@ -290,6 +290,16 @@ async function plainWidgetsToBlocks(widgets, context) {
 				break;
 
 			case 'button':
+				if (pendingHeading) {
+					blocks.push({
+						_template: 'richText',
+						title: pendingHeading.text,
+						...headingLook(pendingHeading, context),
+						body: '',
+						...context.section,
+					});
+					pendingHeading = null;
+				}
 				pendingButtons.push({ label: widget.label, href: widget.href, variant: 'lime' });
 				break;
 
@@ -319,6 +329,17 @@ async function plainWidgetsToBlocks(widgets, context) {
 
 			case 'be-icon-box':
 				flushButtons();
+				if (pendingHeading) {
+					blocks.push({
+						_template: 'richText',
+						title: pendingHeading.text,
+						...headingLook(pendingHeading, context),
+						body: '',
+						...context.section,
+					});
+					pendingHeading = null;
+				}
+				
 				blocks.push({
 					_template: 'iconCards',
 					columns: '3',
@@ -402,6 +423,17 @@ async function plainWidgetsToBlocks(widgets, context) {
 
 			case 'html':
 				flushButtons();
+				if (pendingHeading) {
+					blocks.push({
+						_template: 'richText',
+						title: pendingHeading.text,
+						...headingLook(pendingHeading, context),
+						body: '',
+						...context.section,
+					});
+					pendingHeading = null;
+				}
+				
 				if ((widget.html ?? '').trim().length > 40) {
 					blocks.push({ _template: 'rawHtml', note: 'Přeneseno z Elementoru', html: widget.html.trim(), ...context.section });
 					note(context.page, 'vlastní HTML/JS přeneseno beze změny — projít a případně nahradit blokem');

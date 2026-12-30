@@ -78,21 +78,28 @@ blocks:
       Kontaktujte nás!
     submitLabel: 'Odeslat'
     fields:
-      - label: 'Jméno'
-        name: 'jmeno'
-        type: 'text'
+      - label: 'Jsem…'
+        name: 'role'
+        type: 'select'
         required: true
+        options:
+          - 'žák střední školy'
+          - 'žák základní školy'
+          - 'vysokoškolák'
+          - 'pedagog'
+          - 'jiný'
       - label: 'E-mail'
         name: 'email'
         type: 'email'
         required: true
-      - label: 'Zpráva'
+      - label: 'Napište nám'
         name: 'zprava'
         type: 'textarea'
     background: 'image'
     backgroundImage: '/media/stranky/2023/04/IMG_0560-scaled.jpg'
     overlay: true
     padding: 'normal'
+    action: '/api/formular/zapojte-se'
     _template: contactForm
   - title: 'Změny pravidel v roce 2023/2024'
     titleAlign: 'center'
@@ -113,12 +120,12 @@ blocks:
     body: |
       Soutěž je organizována systémem postupových kol: školních, regionálních a finálového turnaje.
 
-      - 1. 9. 2023 – 15. 1. 2024 Registrace
-      - 1. 9. 2023 – 31. 1. 2024 Workshopy (možné uspořádat i později)
-      - 1. 12. 2023 – 31. 1. 2024 Školní kola
-      - 3. 2. 2024 Nejzazší termín pro odeslání výsledků školního kola
-      - 4. 2. – 29. 3. 2024 Regionální kola
-      - 4. – 5. 5. 2024 Finálový turnaj
+      - 1\. 9. 2023 – 15. 1. 2024 Registrace
+      - 1\. 9. 2023 – 31. 1. 2024 Workshopy (možné uspořádat i později)
+      - 1\. 12. 2023 – 31. 1. 2024 Školní kola
+      - 3\. 2. 2024 Nejzazší termín pro odeslání výsledků školního kola
+      - 4\. 2. – 29. 3. 2024 Regionální kola
+      - 4\. – 5. 5. 2024 Finálový turnaj
     width: 'normal'
     background: 'alt'
     padding: 'normal'
@@ -200,7 +207,6 @@ blocks:
     columns: '1'
     items:
       - label: 'Reklama by se měla změnit.'
-        href: '/'
     background: 'none'
     padding: 'normal'
     _template: iconList
@@ -210,7 +216,6 @@ blocks:
     columns: '1'
     items:
       - label: 'Česká republika by měla bojovat proti dezinformacím.'
-        href: '/'
     background: 'none'
     padding: 'normal'
     _template: iconList
@@ -226,7 +231,6 @@ blocks:
     columns: '1'
     items:
       - label: 'Výchovy (výtvarná, hudební a tělesná) by se v českém systému vzdělávání měly změnit.'
-        href: '/'
     background: 'none'
     padding: 'normal'
     _template: iconList
@@ -289,41 +293,44 @@ blocks:
     background: 'none'
     padding: 'normal'
     _template: richText
+  - title: 'Výsledky'
+    titleAlign: 'center'
+    background: 'none'
+    padding: 'normal'
+    _template: richText
   - align: 'center'
     items:
       - label: 'Krajské kolo - Liberec'
-        href: '/wp-content/uploads/2024/04/20240403_Liberecky_vysledky.pdf'
+        href: '/media/dokumenty/2024/04/20240403_Liberecky_vysledky.pdf'
         variant: 'lime'
       - label: 'Krajské kolo - Plzeň'
-        href: '/wp-content/uploads/2024/03/20240312_Plzen_vysledky.pdf'
+        href: '/media/dokumenty/2024/03/20240312_Plzen_vysledky.pdf'
         variant: 'lime'
       - label: 'Krajské kolo - Přerov'
-        href: '/wp-content/uploads/2024/03/20240314_Olomouc-Zlin_vysledky.pdf'
+        href: '/media/dokumenty/2024/03/20240314_Olomouc-Zlin_vysledky.pdf'
         variant: 'lime'
       - label: 'Krajské kolo - Hradec Králové'
-        href: '/wp-content/uploads/2024/03/20240318_Hradec-Pardubice_vysledky.pdf'
+        href: '/media/dokumenty/2024/03/20240318_Hradec-Pardubice_vysledky.pdf'
         variant: 'lime'
       - label: 'Krajské kolo - Děčín'
-        href: '/wp-content/uploads/2024/03/20240319_Decin_vysledky.pdf'
+        href: '/media/dokumenty/2024/03/20240319_Decin_vysledky.pdf'
         variant: 'lime'
       - label: 'Krajské kolo - Ostrava'
-        href: '/wp-content/uploads/2024/03/20240321_Ostrava_vysledky.pdf'
+        href: '/media/dokumenty/2024/03/20240321_Ostrava_vysledky.pdf'
         variant: 'lime'
       - label: 'Krajské kolo - Střední Čechy'
-        href: '/wp-content/uploads/2024/03/20240321_Stredni-Cechy_vysledky.pdf'
+        href: '/media/dokumenty/2024/03/20240321_Stredni-Cechy_vysledky.pdf'
         variant: 'lime'
       - label: 'Krajské kolo - Praha'
-        href: '/wp-content/uploads/2024/03/20240325_Praha_vysledky.pdf'
+        href: '/media/dokumenty/2024/03/20240325_Praha_vysledky.pdf'
         variant: 'lime'
       - label: 'Krajské kolo - Třebíč'
-        href: '/wp-content/uploads/2024/03/20240326_Jihomoravsky-Vysocina_vysledky.pdf'
+        href: '/media/dokumenty/2024/03/20240326_Jihomoravsky-Vysocina_vysledky.pdf'
         variant: 'lime'
     background: 'none'
     padding: 'normal'
     _template: buttons
-  - title: 'Výsledky'
-    titleAlign: 'center'
-    body: |
+  - body: |
       Jakmile proběhnou další soutěžní kola, zde uvidíte jejich výsledky.
     width: 'normal'
     background: 'none'

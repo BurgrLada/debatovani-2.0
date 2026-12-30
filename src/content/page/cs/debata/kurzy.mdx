@@ -10,39 +10,74 @@ blocks:
     overlay: true
     height: 'medium'
     _template: hero
-  - title: 'Začátečnický kurz'
-    titleSize: 'h3'
-    items:
-      - value: '3500'
-        label: '2 vyučovací hodiny'
-      - value: '4000'
-        label: '3 vyučovací hodiny'
-      - value: '4500'
-        label: '4 vyučovací hodiny'
-      - value: '30'
-    text: |
+  - title: 'Cesta do světa soutěžního debatování'
+    titleAlign: 'left'
+    body: |
+      _Začátečnický kurz_
+
+      ### Pro koho je workshop určen?
+
       Workshop je určen jak žákům základních škol a víceletých gymnázií, tak žákům středních škol. Školíme jej ve dvou variantách, každá je přizpůsobena potřebám dané věkové skupiny.
+
+      ### Obsah workshopu
 
       Cílem workshopu je seznámit žáky se základy soutěžního debatování a způsoby jejich využití v každodenním životě. Workshop pomůže žákům v aktivní účasti v soutěžích Asociace debatních klubů. Workshop je rozdělen do několika bloků, kterými projdeme do takové hloubky, jakou nám dovolí vámi zvolená časová dotace.
 
+      - Žáci budou sami uvažovat a diskutovat o tom, co debata je, kde se s ní v životě setkávají, k čemu ji používají, a jak jejich život ovlivňuje.
+      - Naučí se budovat logickou, fakty podloženou a přesvědčivou argumentaci.
+      - Seznámí se s pravidly soutěžního debatování (žáci ZŠ s pravidly Debatiády, žáci SŠ s pravidly debatního formátu Karl Popper) a vyzkouší si přemýšlet o tématech v jejich mezích.
+      - V případě čtyřhodinového workshopu si v jeho poslední části soutěžní debatu přímo vyzkouší.
+
+      ### Lektoři
+
       Workshop povede jeden lektor z řad našich zaměstnanců nebo dobrovolníků. Všichni lektoři mají s debatováním letité zkušenosti a věnují se debatování na denní bázi.
+
+      ### Organizace workshopu
 
       Potřebujeme od vás běžnou školní třídu, místo v lavici/u stolu pro každého žáka, informaci o tom, zda je u vás ve škole možnost promítat (projektor/interaktivní tabule), nebo si máme přivézt vlastní projektor
 
       Žáci potřebují běžné psací potřeby.
-
-      Pokud byste chtěli do workshopu zapojit celou třídu, která má více žáků než 30, je to po domluvě možné.
+    image: '/media/stranky/2024/08/kurzy_img1-1.webp'
+    imagePosition: 'left'
+    imageWidth: 'third'
+    background: 'none'
+    padding: 'normal'
+    _template: textWithImage
+  - title: 'Délka a cena'
+    titleAlign: 'center'
+    background: 'none'
+    padding: 'normal'
+    paddingBottom: 'none'
+    _template: richText
+  - items:
+      - value: '3 500 Kč'
+        label: '2 vyučovací hodiny'
+      - value: '4 000 Kč'
+        label: '3 vyučovací hodiny'
+      - value: '4 500 Kč'
+        label: '4 vyučovací hodiny'
     background: 'none'
     padding: 'normal'
     _template: stats
-  - title: 'Objednat workshop'
+  - title: 'Počet žáků'
+    titleAlign: 'center'
+    body: |
+      **Maximálně 30**
+
+      Pokud byste chtěli do workshopu zapojit celou třídu, která má více žáků než 30, je to po domluvě možné.
+    align: 'center'
+    width: 'narrow'
+    background: 'none'
+    padding: 'normal'
+    _template: richText
+  - title: 'Objednat workshop: Cesta do světa soutěžního debatování'
     titleSize: 'h3'
     titleAlign: 'center'
     intro: |
       Ve všech případech dodržíme přestávky podle vašeho rozvrhu. Cena zahrnuje cestovné lektorů, workshop samotný a tisk pracovních listů. Vámi preferovaný termín se následně individuálně upřesní.
     submitLabel: 'Odeslat'
     fields:
-      - label: 'Jméno'
+      - label: 'Jméno a příjmení'
         name: 'jmeno'
         type: 'text'
         required: true
@@ -50,47 +85,83 @@ blocks:
         name: 'email'
         type: 'email'
         required: true
-      - label: 'Zpráva'
+      - label: 'Doplňující informace (například škola, školní ročník, preferované datum a čas, speciální požadavky, váš telefon atd.)'
         name: 'zprava'
         type: 'textarea'
     background: 'image'
     backgroundImage: '/media/stranky/2024/08/kurzy_form1-scaled.webp'
     overlay: true
     padding: 'normal'
+    action: '/api/formular/workshop'
     _template: contactForm
-  - title: 'Začátečnický kurz'
-    titleSize: 'h3'
-    items:
-      - value: '3500'
-        label: '2 vyučovací hodiny'
-      - value: '4000'
-        label: '3 vyučovací hodiny'
-      - value: '4500'
-        label: '4 vyučovací hodiny'
-      - value: '30'
-    text: |
+  - title: 'Workshop nesoutěžní debaty a argumentace'
+    titleAlign: 'left'
+    body: |
+      _Začátečnický kurz_
+
+      ### Pro koho je workshop určen?
+
       Workshop je určen jak žákům základních škol a víceletých gymnázií, tak žákům středních škol. Školíme jej ve dvou variantách, každá je přizpůsobena potřebám dané věkové skupiny.
+
+      ### Obsah workshopu
 
       Cílem workshopu je seznámit žáky se základními technikami efektivního debatování a diskutování. Workshop je rozdělen do několika bloků, kterými projdeme do takové hloubky, jakou nám dovolí vámi zvolená časová dotace.
 
+      - Žáci budou sami uvažovat a diskutovat o tom, co debata je, kde se s ní v životě setkávají, k čemu ji používají, a jak jejich život ovlivňuje.
+      - Naučí se budovat logickou, fakty podloženou a přesvědčivou argumentaci a rozpoznávat argumentační fauly.
+      - Seznámí se s nástroji, které jim pomohou kriticky hodnotit informace.
+      - Naučí se naslouchat svým oponentům a respektujícím a konstruktivním způsobem na ně reagovat.
+
+      ### Lektoři
+
       Workshop povede jeden lektor z řad našich zaměstnanců nebo dobrovolníků. Všichni lektoři mají s debatováním letité zkušenosti a věnují se debatování na denní bázi.
+
+      ### Organizace workshopu
 
       Potřebujeme od vás běžnou školní třídu, místo v lavici/u stolu pro každého žáka, informaci o tom, zda je u vás ve škole možnost promítat (projektor/interaktivní tabule), nebo si máme přivézt vlastní projektor
 
       Žáci potřebují běžné psací potřeby.
-
-      Pokud byste chtěli do workshopu zapojit celou třídu, která má více žáků než 30, je to po domluvě možné.
+    image: '/media/stranky/2024/08/kurzy_img2.webp'
+    imagePosition: 'left'
+    imageWidth: 'third'
+    background: 'none'
+    padding: 'normal'
+    _template: textWithImage
+  - title: 'Délka a cena'
+    titleAlign: 'center'
+    background: 'none'
+    padding: 'normal'
+    paddingBottom: 'none'
+    _template: richText
+  - items:
+      - value: '3 500 Kč'
+        label: '2 vyučovací hodiny'
+      - value: '4 000 Kč'
+        label: '3 vyučovací hodiny'
+      - value: '4 500 Kč'
+        label: '4 vyučovací hodiny'
     background: 'none'
     padding: 'normal'
     _template: stats
-  - title: 'Objednat workshop'
+  - title: 'Počet žáků'
+    titleAlign: 'center'
+    body: |
+      **Maximálně 30**
+
+      Pokud byste chtěli do workshopu zapojit celou třídu, která má více žáků než 30, je to po domluvě možné.
+    align: 'center'
+    width: 'narrow'
+    background: 'none'
+    padding: 'normal'
+    _template: richText
+  - title: 'Objednat workshop: Workshop nesoutěžní debaty a argumentace'
     titleSize: 'h3'
     titleAlign: 'center'
     intro: |
       Ve všech případech dodržíme přestávky podle vašeho rozvrhu. Cena zahrnuje cestovné lektorů, workshop samotný a tisk pracovních listů. Vámi preferovaný termín se následně individuálně upřesní.
     submitLabel: 'Odeslat'
     fields:
-      - label: 'Jméno'
+      - label: 'Jméno a příjmení'
         name: 'jmeno'
         type: 'text'
         required: true
@@ -98,12 +169,13 @@ blocks:
         name: 'email'
         type: 'email'
         required: true
-      - label: 'Zpráva'
+      - label: 'Doplňující informace (například škola, školní ročník, preferované datum a čas, speciální požadavky, váš telefon atd.)'
         name: 'zprava'
         type: 'textarea'
     background: 'image'
     backgroundImage: '/media/stranky/2024/08/kurzy_form1-scaled.webp'
     overlay: true
     padding: 'normal'
+    action: '/api/formular/workshop'
     _template: contactForm
 ---

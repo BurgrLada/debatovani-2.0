@@ -39,10 +39,6 @@
         {
           "label": "Courses",
           "href": "/debata/kurzy/"
-        },
-        {
-          "label": "E-learning",
-          "href": "https://elearning.debatovani.cz"
         }
       ]
     },
@@ -89,6 +85,7 @@
     "copyright": "© Czech Debate Association, 2026",
     "links": [],
     "newsletterPlaceholder": "Enter your e-mail",
+    "newsletterAction": "/api/newsletter",
     "newsletterField": "email"
   },
   "social": [

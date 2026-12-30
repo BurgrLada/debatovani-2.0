@@ -11,6 +11,7 @@
  *   node scripts/migrate-articles.mjs --limit 10 # rychlá zkouška
  *   node scripts/migrate-articles.mjs --no-media # bez stahování obrázků
  */
+import { readFile } from 'node:fs/promises';
 import { load } from 'cheerio';
 import TurndownService from 'turndown';
 import {
@@ -103,6 +104,24 @@ async function localizeImage(src) {
 function stripNonContent(html) {
 	const $ = load(html ?? '', null, false);
 	$('script, style, noscript, template, link, meta').remove();
+	// Rich-text článků vložený obsah neumí, z přehrávače nebo formuláře proto zbude odkaz.
+	$('iframe[src]').each((_, element) => {
+		const src = $(element).attr('src');
+		const title = $(element).attr('title');
+		const youtube = src.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/);
+		const link = $('<a></a>');
+		if (youtube) {
+			link.attr('href', `https://www.youtube.com/watch?v=${youtube[1]}`);
+			link.text(title && title !== 'YouTube video player' ? `Video: ${title}` : 'Video na YouTube');
+		} else if (src.includes('docs.google.com/forms')) {
+			link.attr('href', src.replace(/[?&]embedded=true/, '')).text('Otevřít formulář');
+		} else if (src.includes('google.com/maps')) {
+			link.attr('href', src.replace('/embed?', '/viewer?')).text('Otevřít mapu');
+		} else {
+			link.attr('href', src).text(title || src);
+		}
+		$(element).replaceWith($('<p></p>').append(link));
+	});
 	return $.html();
 }
 
@@ -193,7 +212,7 @@ async function main() {
 				// Turndown escapuje tečku za číslicí, aby z „30. 8.“ nevznikl
 				// číslovaný seznam. Uprostřed řádku to hrozit nemůže, tak to
 				// vrátíme zpět — jinak je text plný `30\.`.
-				.replace(/(?<!^[ \t]*)(\d)\\\./gm, '$1.')
+				.replace(/(?<!^[ \t]*(?:>[ \t]*|[-*+][ \t]+|\d+\.[ \t]+)*\d*)(\d)\\\./gm, '$1.')
 				.replace(/\n{3,}/g, '\n\n')
 				.trim(),
 		);
@@ -242,6 +261,10 @@ async function main() {
 
 		if ((index + 1) % 25 === 0) console.log(`  … ${index + 1}/${selected.length}`);
 	}
+
+	// Přesměrování mimo články (staré adresy stránek) se drží ručně ve stejném souboru.
+	const previous = JSON.parse(await readFile('src/data/redirects.json', 'utf8').catch(() => '{}'));
+	for (const [from, to] of Object.entries(previous)) redirects[from] ??= to;
 
 	await writeFileEnsured('src/data/redirects.json', `${JSON.stringify(redirects, null, '\t')}\n`);
 

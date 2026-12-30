@@ -155,19 +155,12 @@ blocks:
     columns: '1'
     items:
       - label: 'Politika:„Zavedení přímé volby prezidenta byl krok špatným směrem.”'
-        href: '/'
       - label: 'Globální politika: „Západní demokracie by měly omezit vliv Číny ve světě.”'
-        href: '/'
       - label: 'Životní prostředí: „Vlády rozvinutých zemí by měly přijímat opatření poškozující ekonomiku, pokud přispějí k řešení klimatické krize.”'
-        href: '/'
       - label: 'Práce: „Zaměstnavatelé by měli mít právo propustit své zaměstnance bez udání důvodu.”'
-        href: '/'
       - label: 'Věda a technologie: „Komercializace vesmíru není žádoucí.”'
-        href: '/'
       - label: 'Zdraví: „Pacienti by měli mít možnost připlatit si za nadstandardní zdravotní péči.”'
-        href: '/'
       - label: 'Vzdělávání: „V dějepise na základních školách by měly být vyučovány pouze dějiny 20. století.”'
-        href: '/'
     background: 'none'
     padding: 'normal'
     _template: iconList
@@ -185,22 +178,35 @@ blocks:
       Napište nám!
     submitLabel: 'Odeslat'
     fields:
-      - label: 'Jméno'
-        name: 'jmeno'
-        type: 'text'
+      - label: 'Jsem…'
+        name: 'role'
+        type: 'select'
         required: true
+        options:
+          - 'žák střední školy'
+          - 'žák základní školy'
+          - 'vysokoškolák'
+          - 'pedagog'
+          - 'jiný'
       - label: 'E-mail'
         name: 'email'
         type: 'email'
         required: true
-      - label: 'Zpráva'
+      - label: 'Napište nám'
         name: 'zprava'
         type: 'textarea'
     background: 'image'
     backgroundImage: '/media/stranky/2023/04/IMG_0560-scaled.jpg'
     overlay: true
     padding: 'normal'
+    action: '/api/formular/zapojte-se'
     _template: contactForm
+  - title: 'Další informace'
+    titleSize: 'section'
+    titleAlign: 'center'
+    background: 'none'
+    padding: 'normal'
+    _template: richText
   - align: 'center'
     items:
       - label: 'Aktuální ročník Debatní ligy a Debate League'
@@ -231,7 +237,7 @@ blocks:
         href: '/faq/'
         variant: 'lime'
       - label: 'Etický kodex ADK'
-        href: '/wp-content/uploads/2023/09/eticky-kodex-2023.pdf'
+        href: '/media/dokumenty/2023/09/eticky-kodex-2023.pdf'
         variant: 'lime'
       - label: 'Fotogalerie'
         href: '/fotogalerie/'
@@ -239,12 +245,6 @@ blocks:
     background: 'none'
     padding: 'normal'
     _template: buttons
-  - title: 'Další informace'
-    titleSize: 'section'
-    titleAlign: 'center'
-    background: 'none'
-    padding: 'normal'
-    _template: richText
   - title: 'Debatní pohár a Debate Cup'
     titleTone: 'sub'
     titleSize: 'lead'

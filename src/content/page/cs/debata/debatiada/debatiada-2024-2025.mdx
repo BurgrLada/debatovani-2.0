@@ -66,21 +66,28 @@ blocks:
       Kontaktujte nás!
     submitLabel: 'Odeslat'
     fields:
-      - label: 'Jméno'
-        name: 'jmeno'
-        type: 'text'
+      - label: 'Jsem…'
+        name: 'role'
+        type: 'select'
         required: true
+        options:
+          - 'žák střední školy'
+          - 'žák základní školy'
+          - 'vysokoškolák'
+          - 'pedagog'
+          - 'jiný'
       - label: 'E-mail'
         name: 'email'
         type: 'email'
         required: true
-      - label: 'Zpráva'
+      - label: 'Napište nám'
         name: 'zprava'
         type: 'textarea'
     background: 'image'
     backgroundImage: '/media/stranky/2023/04/IMG_0560-scaled.jpg'
     overlay: true
     padding: 'normal'
+    action: '/api/formular/zapojte-se'
     _template: contactForm
   - title: 'Změny pravidel v roce 2024/2025'
     titleAlign: 'center'
@@ -99,16 +106,16 @@ blocks:
     body: |
       Soutěž je organizována systémem postupových kol: školních, krajských a finálového turnaje.
 
-      - 1. 9. 2024 – 31. 1. 2025 [Workshopy](https://debatovani.cz/debata/kurzy/) (možné uspořádat i později)
-      - 13. 10. 2024 – 13. 1. 2025 [Registrace](https://forms.gle/wG49Uw54bDGPDqht5)
-      - 2. 11. 2024 [Otevřený turnaj Debatiády – Čechy](/aktuality/otevreny-turnaj-debatiady-cechy/)
-      - 9. 11. 2024 [Otevřený turnaj Debatiády – Slezsko](/aktuality/otevreny-turnaj-debatiady-slezsko/)
+      - 1\. 9. 2024 – 31. 1. 2025 [Workshopy](https://debatovani.cz/debata/kurzy/) (možné uspořádat i později)
+      - 13\. 10. 2024 – 13. 1. 2025 [Registrace](https://forms.gle/wG49Uw54bDGPDqht5)
+      - 2\. 11. 2024 [Otevřený turnaj Debatiády – Čechy](/aktuality/otevreny-turnaj-debatiady-cechy/)
+      - 9\. 11. 2024 [Otevřený turnaj Debatiády – Slezsko](/aktuality/otevreny-turnaj-debatiady-slezsko/)
 
-      - 16. 11. 2024 [Otevřený turnaj Debatiády – Morava](/aktuality/otevreny-turnaj-debatiady-morava/)
-      - 2. 12. 2024 – 31. 1. 2025 Školní kola
-      - 2. 2. 2025 Nejzazší termín pro odeslání výsledků školního kola
-      - 11. 2. – 27. 3. 2025 Krajská kola
-      - 17. 5. 2025 Celostátní finále
+      - 16\. 11. 2024 [Otevřený turnaj Debatiády – Morava](/aktuality/otevreny-turnaj-debatiady-morava/)
+      - 2\. 12. 2024 – 31. 1. 2025 Školní kola
+      - 2\. 2. 2025 Nejzazší termín pro odeslání výsledků školního kola
+      - 11\. 2. – 27. 3. 2025 Krajská kola
+      - 17\. 5. 2025 Celostátní finále
     width: 'normal'
     background: 'alt'
     padding: 'normal'
@@ -187,9 +194,7 @@ blocks:
     columns: '1'
     items:
       - label: 'Přístup k mimoškolním aktivitám by se měl změnit'
-        href: '/'
       - label: 'Školní výlety (školy v přírodě, lyžařské výcviky) by se měly změnit'
-        href: '/'
     background: 'none'
     padding: 'normal'
     _template: iconList
@@ -199,9 +204,7 @@ blocks:
     columns: '1'
     items:
       - label: 'Přístup k mimoškolním aktivitám by se měl změnit'
-        href: '/'
       - label: 'ČR by měla motivovat ženy ke vstupu do politiky'
-        href: '/'
     background: 'none'
     padding: 'normal'
     _template: iconList
@@ -244,40 +247,48 @@ blocks:
     background: 'none'
     padding: 'normal'
     _template: richText
+  - title: 'Výsledky'
+    titleAlign: 'center'
+    background: 'none'
+    padding: 'normal'
+    _template: richText
   - align: 'center'
     items:
       - label: 'Středočeský kraj'
-        href: '/wp-content/uploads/2025/02/Vysledky-stredoceskeho-kola-Debatiady-2024-2025.pdf'
+        href: '/media/dokumenty/2025/02/Vysledky-stredoceskeho-kola-Debatiady-2024-2025.pdf'
         variant: 'lime'
       - label: 'Praha'
-        href: '/wp-content/uploads/2025/03/Vysledky-prazskeho-kola-Debatiady-2024-2025.pdf'
+        href: '/media/dokumenty/2025/03/Vysledky-prazskeho-kola-Debatiady-2024-2025.pdf'
         variant: 'lime'
       - label: 'Moravskoslezský a Zlínský kraj'
-        href: '/wp-content/uploads/2025/03/Vysledky-ostravskeho-kola-Debatiady-2024-2025.pdf'
+        href: '/media/dokumenty/2025/03/Vysledky-ostravskeho-kola-Debatiady-2024-2025.pdf'
         variant: 'lime'
       - label: 'Plzeňský kraj'
-        href: '/wp-content/uploads/2025/02/Vysledky-plzenskeho-kola-Debatiady-2024-2025.pdf'
+        href: '/media/dokumenty/2025/02/Vysledky-plzenskeho-kola-Debatiady-2024-2025.pdf'
         variant: 'lime'
       - label: 'Královéhradecký a Pardubický kraj'
-        href: '/wp-content/uploads/2025/03/Vysledky-hradeckeho-kola-Debatiady-2024-2025.pdf'
+        href: '/media/dokumenty/2025/03/Vysledky-hradeckeho-kola-Debatiady-2024-2025.pdf'
         variant: 'lime'
       - label: 'Celostátní finále'
-        href: '/wp-content/uploads/2025/05/Vysledky-celostatniho-finale-Debatiady-2024-2025.pdf'
+        href: '/media/dokumenty/2025/05/Vysledky-celostatniho-finale-Debatiady-2024-2025.pdf'
         variant: 'lime'
       - label: 'Jihomoravský kraj a Kraj Vysočina'
-        href: '/wp-content/uploads/2025/02/Vysledky-jihomoravskeho-kola-Debatiady-2024-2025.pdf'
+        href: '/media/dokumenty/2025/02/Vysledky-jihomoravskeho-kola-Debatiady-2024-2025.pdf'
         variant: 'lime'
       - label: 'Ústecký kraj'
-        href: '/wp-content/uploads/2025/03/Vysledky-usteckeho-kola-Debatiady-2024-2025.pdf'
+        href: '/media/dokumenty/2025/03/Vysledky-usteckeho-kola-Debatiady-2024-2025.pdf'
         variant: 'lime'
     background: 'none'
     padding: 'normal'
     _template: buttons
-  - title: 'Výsledky'
-    titleAlign: 'center'
-    body: |
+  - body: |
       Jakmile proběhnou další soutěžní kola, zde uvidíte jejich výsledky.
     width: 'normal'
+    background: 'none'
+    padding: 'normal'
+    _template: richText
+  - title: 'Fotogalerie'
+    titleAlign: 'center'
     background: 'none'
     padding: 'normal'
     _template: richText
@@ -313,9 +324,4 @@ blocks:
   - style: 'space'
     size: 'normal'
     _template: divider
-  - title: 'Fotogalerie'
-    titleAlign: 'center'
-    background: 'none'
-    padding: 'normal'
-    _template: richText
 ---

@@ -66,21 +66,28 @@ blocks:
       Kontaktujte nás!
     submitLabel: 'Odeslat'
     fields:
-      - label: 'Jméno'
-        name: 'jmeno'
-        type: 'text'
+      - label: 'Jsem…'
+        name: 'role'
+        type: 'select'
         required: true
+        options:
+          - 'žák střední školy'
+          - 'žák základní školy'
+          - 'vysokoškolák'
+          - 'pedagog'
+          - 'jiný'
       - label: 'E-mail'
         name: 'email'
         type: 'email'
         required: true
-      - label: 'Zpráva'
+      - label: 'Napište nám'
         name: 'zprava'
         type: 'textarea'
     background: 'image'
     backgroundImage: '/media/stranky/2023/04/IMG_0560-scaled.jpg'
     overlay: true
     padding: 'normal'
+    action: '/api/formular/zapojte-se'
     _template: contactForm
   - title: 'Změny pravidel v roce 2025/2026'
     titleAlign: 'center'
@@ -112,12 +119,12 @@ blocks:
     body: |
       Soutěž je organizována systémem postupových kol: školních, krajských a finálového turnaje.
 
-      - 12. 11. 2025 – 16. 1. 2026 [Registrace](https://forms.gle/mNggxFGMudC81NsJ6)
+      - 12\. 11. 2025 – 16. 1. 2026 [Registrace](https://forms.gle/mNggxFGMudC81NsJ6)
 
-      - 1. 12. 2025 – 30. 1. 2026 Školní kola
-      - 2. 2. 2026 Nejzazší termín pro odeslání výsledků školního kola
-      - 11. 2. – 30. 3. 2026 Krajská kola
-      - 16. 5. 2026 Celostátní finále
+      - 1\. 12. 2025 – 30. 1. 2026 Školní kola
+      - 2\. 2. 2026 Nejzazší termín pro odeslání výsledků školního kola
+      - 11\. 2. – 30. 3. 2026 Krajská kola
+      - 16\. 5. 2026 Celostátní finále
     width: 'normal'
     background: 'alt'
     padding: 'normal'
@@ -200,9 +207,7 @@ blocks:
     columns: '1'
     items:
       - label: 'Přístup společnosti k módě by se měl změnit.'
-        href: '/'
       - label: 'ČR by měla pomáhat lidem bez domova.'
-        href: '/'
     background: 'none'
     padding: 'normal'
     _template: iconList
@@ -212,9 +217,7 @@ blocks:
     columns: '1'
     items:
       - label: 'Způsob financování ČT by se měl změnit.'
-        href: '/'
       - label: 'ČR by měla pomáhat lidem bez domova.'
-        href: '/'
     background: 'none'
     padding: 'normal'
     _template: iconList
@@ -261,38 +264,41 @@ blocks:
     background: 'none'
     padding: 'normal'
     _template: richText
+  - title: 'Výsledky'
+    titleAlign: 'center'
+    background: 'none'
+    padding: 'normal'
+    _template: richText
   - align: 'center'
     items:
       - label: 'Středočeský kraj'
-        href: '/wp-content/uploads/2026/04/Stredocesky-kraj_vysledky_Debatiada2526.pdf'
+        href: '/media/dokumenty/2026/04/Stredocesky-kraj_vysledky_Debatiada2526.pdf'
         variant: 'lime'
       - label: 'Praha'
-        href: '/wp-content/uploads/2026/04/Praha_vysledky_Debatiada2526.pdf'
+        href: '/media/dokumenty/2026/04/Praha_vysledky_Debatiada2526.pdf'
         variant: 'lime'
       - label: 'Moravskoslezský kraj'
-        href: '/wp-content/uploads/2026/04/Moravskoslezsky-kraj_vysledky_Debatiada2526.pdf'
+        href: '/media/dokumenty/2026/04/Moravskoslezsky-kraj_vysledky_Debatiada2526.pdf'
         variant: 'lime'
       - label: 'Jihočeský a Plzeňský kraj'
-        href: '/wp-content/uploads/2026/04/Jihocesky-a-Plzensky-kraj_vysledky_Debatiada2526.pdf'
+        href: '/media/dokumenty/2026/04/Jihocesky-a-Plzensky-kraj_vysledky_Debatiada2526.pdf'
         variant: 'lime'
       - label: 'Královéhradecký kraj'
-        href: '/wp-content/uploads/2026/04/Kralovehradecky-kraj_vysledky_Debatiada2526.pdf'
+        href: '/media/dokumenty/2026/04/Kralovehradecky-kraj_vysledky_Debatiada2526.pdf'
         variant: 'lime'
       - label: 'Kraj Vysočina'
-        href: '/wp-content/uploads/2026/04/Kraj-Vysocina_vysledky_Debatiada2526.pdf'
+        href: '/media/dokumenty/2026/04/Kraj-Vysocina_vysledky_Debatiada2526.pdf'
         variant: 'lime'
       - label: 'Jihomoravský kraj'
-        href: '/wp-content/uploads/2026/04/Jihomoravsky-kraj_vysledky_Debatiada2526.pdf'
+        href: '/media/dokumenty/2026/04/Jihomoravsky-kraj_vysledky_Debatiada2526.pdf'
         variant: 'lime'
       - label: 'Ústecký kraj'
-        href: '/wp-content/uploads/2026/04/Ustecky-kraj_vysledky_Debatiada2526.pdf'
+        href: '/media/dokumenty/2026/04/Ustecky-kraj_vysledky_Debatiada2526.pdf'
         variant: 'lime'
     background: 'none'
     padding: 'normal'
     _template: buttons
-  - title: 'Výsledky'
-    titleAlign: 'center'
-    body: |
+  - body: |
       Jakmile proběhnou další soutěžní kola, zde uvidíte jejich výsledky.
     width: 'normal'
     background: 'none'

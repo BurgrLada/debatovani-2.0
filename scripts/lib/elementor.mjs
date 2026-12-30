@@ -134,7 +134,7 @@ export function readWidget($, widget) {
 		}
 		case 'button': {
 			const link = node.find('a').first();
-			return { ...base, label: text($, link), href: toRelative(link.attr('href') ?? '#') };
+			return { ...base, label: text($, link), href: toRelative(link.attr('href') || '#') };
 		}
 		case 'be-counter':
 			return {
@@ -156,7 +156,7 @@ export function readWidget($, widget) {
 					.find('.elementor-icon-list-item')
 					.map((_, item) => ({
 						label: text($, item),
-						href: toRelative($(item).find('a').attr('href') ?? '') || null,
+						href: $(item).find('a').attr('href') ? toRelative($(item).find('a').attr('href')) : null,
 					}))
 					.get(),
 			};

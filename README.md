@@ -24,7 +24,7 @@ pnpm check        # kontrola typů
 `pnpm build` potřebuje proměnné podle [.env.example](.env.example) — režim
 a přihlašovací údaje popisuje [docs/14](docs/14-autentizace.md).
 
-Migrace z WordPressu (opakovatelná, pouští se znovu před spuštěním):
+Migrace z WordPressu. **Znovu nepouštět:** přepsala by ruční úpravy článků (videa, formátování, přesměrování) z prosince 2026. Nové články přenášet jednotlivě:
 
 ```bash
 node scripts/migrate-articles.mjs

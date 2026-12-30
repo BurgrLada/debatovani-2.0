@@ -19,31 +19,30 @@ blocks:
     _template: richText
   - columns: '3'
     items:
-      - title: 'Adresa:'
-    background: 'alt'
-    padding: 'normal'
-    _template: iconCards
-  - columns: '3'
-    items:
-      - title: 'Mail:'
-    background: 'alt'
-    padding: 'normal'
-    _template: iconCards
-  - columns: '3'
-    items:
-      - title: 'Telefon:'
-    background: 'alt'
-    padding: 'normal'
-    _template: iconCards
-  - columns: '3'
-    items:
-      - title: 'Bankovní spojení:'
-    background: 'alt'
-    padding: 'normal'
-    _template: iconCards
-  - columns: '3'
-    items:
-      - title: 'IČ:'
+      - icon: 'fa6-solid:map-location'
+        title: 'Adresa:'
+        text: |
+          Senovážné náměstí 977/24,
+
+          110 00 Praha 1
+      - icon: 'fa6-solid:envelopes-bulk'
+        title: 'Mail:'
+        text: |
+          [info@debatovani.cz](mailto:info@debatovani.cz)
+      - icon: 'fa6-solid:phone'
+        title: 'Telefon:'
+        text: |
+          [+420 721 121 018](tel:00420721121018)
+      - icon: 'fa6-solid:file-invoice-dollar'
+        title: 'Bankovní spojení:'
+        text: |
+          Fio banka, a.s.
+
+          číslo účtu: [2100403113/2010](https://ib.fio.cz/ib/transparent?a=2100403113)
+      - icon: 'fa6-solid:gavel'
+        title: 'IČ:'
+        text: |
+          69058041
     background: 'alt'
     padding: 'normal'
     _template: iconCards
@@ -58,49 +57,51 @@ blocks:
     background: 'alt'
     padding: 'normal'
     _template: embed
-  - columns: '3'
-    items:
-      - title: 'Představenstvo spolku'
-    background: 'none'
-    padding: 'normal'
-    _template: iconCards
-  - columns: '3'
-    items:
-      - title: 'Kontrolní a revizní komise'
-    background: 'none'
-    padding: 'normal'
-    _template: iconCards
-  - columns: '3'
-    items:
-      - title: 'Výkonný ředitel'
-    background: 'none'
-    padding: 'normal'
-    _template: iconCards
-  - columns: '3'
-    items:
-      - title: 'Ombudsmanský tým'
-    background: 'none'
-    padding: 'normal'
-    _template: iconCards
-  - columns: '3'
-    items:
-      - title: 'Ředitelství soutěží'
-    background: 'none'
-    padding: 'normal'
-    _template: iconCards
-  - columns: '3'
-    items:
-      - title: 'Podpora klubů'
-    background: 'none'
-    padding: 'normal'
-    _template: iconCards
   - title: 'Orgány spolku'
-    body: |
+    titleAlign: 'center'
+    background: 'none'
+    padding: 'normal'
+    _template: richText
+  - columns: '3'
+    items:
+      - icon: 'fa6-solid:landmark'
+        title: 'Představenstvo spolku'
+        text: |
+          [predstavenstvo@debatovani.cz](mailto:predstavenstvo@debatovani.cz)
+
+          Statutární orgán
+      - icon: 'fa6-solid:file-invoice'
+        title: 'Kontrolní a revizní komise'
+        text: |
+          [krk@debatovani.cz](mailto:krk@debatovani.cz)
+
+          Kontrolní orgán
+      - icon: 'fa6-solid:user-tie'
+        title: 'Výkonný ředitel'
+        text: |
+          Václav Soukup
+
+          [vaclav.soukup@debatovani.cz](mailto:vaclav.soukup@debatovani.cz)
+      - icon: 'fa6-solid:dove'
+        title: 'Ombudsmanský tým'
+        text: |
+          [ombudsman@debatovani.cz](mailto:ombudsman@debatovani.cz)
+      - icon: 'fa6-solid:medal'
+        title: 'Ředitelství soutěží'
+        text: |
+          [rs@debatovani.cz](mailto:rs@debatovani.cz)
+      - icon: 'fa6-solid:hand-holding-heart'
+        title: 'Podpora klubů'
+        text: |
+          [podpora@debatovani.cz](mailto:podpora@debatovani.cz)
+    background: 'none'
+    padding: 'normal'
+    _template: iconCards
+  - body: |
       Asociace debatních klubů z.s. pravidelně vydává newsletter. Přečtěte si aktuální či starší vydání.
     width: 'normal'
     background: 'alt'
     padding: 'normal'
-    titleAlign: 'center'
     _template: richText
   - align: 'center'
     items:

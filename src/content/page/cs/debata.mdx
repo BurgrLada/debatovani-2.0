@@ -54,21 +54,28 @@ blocks:
       Napište nám!
     submitLabel: 'Odeslat'
     fields:
-      - label: 'Jméno'
-        name: 'jmeno'
-        type: 'text'
+      - label: 'Jsem…'
+        name: 'role'
+        type: 'select'
         required: true
+        options:
+          - 'žák střední školy'
+          - 'žák základní školy'
+          - 'vysokoškolák'
+          - 'pedagog'
+          - 'jiný'
       - label: 'E-mail'
         name: 'email'
         type: 'email'
         required: true
-      - label: 'Zpráva'
+      - label: 'Napište nám'
         name: 'zprava'
         type: 'textarea'
     background: 'image'
     backgroundImage: '/media/stranky/2023/04/IMG_0560-scaled.jpg'
     overlay: true
     padding: 'normal'
+    action: '/api/formular/zapojte-se'
     _template: contactForm
   - title: 'Výsledky'
     titleAlign: 'center'
