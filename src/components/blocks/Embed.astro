@@ -2,6 +2,7 @@
 import { tinaField } from '@tinacms/astro/tina-field';
 import Section from '../ui/Section.astro';
 import Heading from '../ui/Heading.astro';
+import { iframeUrl } from '../../lib/safe-url';
 import type { EmbedBlock } from '../../lib/data';
 
 interface Props { data: EmbedBlock }
@@ -16,7 +17,7 @@ function toEmbedUrl(url: string): string {
 }
 
 const ratios: Record<string, string> = { '16-9': 'aspect-video', '4-3': 'aspect-4/3', tall: 'aspect-3/4' };
-const src = data.url ? toEmbedUrl(data.url) : null;
+const src = iframeUrl(data.url && toEmbedUrl(data.url));
 ---
 <Section
 	background={data.background as never}

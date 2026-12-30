@@ -21,11 +21,13 @@ import { mdxComponents } from '../mdx/components';
 import { cn } from '../../lib/cn';
 import { listClubs } from '../../lib/data';
 import { langFromPath } from '../../lib/i18n';
+import { iframeUrl } from '../../lib/safe-url';
 import type { ClubMapBlock } from '../../lib/data';
 
 interface Props { data: ClubMapBlock }
 
 const { data } = Astro.props;
+const embedUrl = iframeUrl(data.embedUrl);
 const lang = langFromPath(Astro.url.pathname);
 const clubs = await listClubs(lang);
 const buttons = (data.buttons ?? []).filter((b) => b !== null);
@@ -119,10 +121,10 @@ const regions = [...byRegion.entries()].sort(([a], [b]) => a.localeCompare(b, 'c
 		)}
 
 		<div class={cn('w-full', !fullWidth && mapWidth)}>
-			{data.embedUrl ? (
+			{embedUrl ? (
 				<div class="overflow-hidden rounded-card">
 					<iframe
-						src={data.embedUrl}
+						src={embedUrl}
 						title="Mapa debatních klubů"
 						loading="lazy"
 						referrerpolicy="no-referrer-when-downgrade"

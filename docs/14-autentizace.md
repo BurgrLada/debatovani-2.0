@@ -43,8 +43,16 @@ Vlastní rozhraní pro správu přístupů **není a je to záměr** — kdo edi
 web, nemá tím měnit, kdo se do něj dostane. Přidání člověka je úprava
 `AUTH_ALLOWED_EMAILS` a restart Node procesu.
 
-Až by to začalo vadit, dá se doplnit role v databázi a stránka pro správu;
-nic z toho, co je hotové, se kvůli tomu nepřepisuje.
+**Role nejsou, všichni povolení mají stejná práva** (rozhodnuto 30. 12. 2026).
+Redaktorů je kolem deseti, znají se a ve WordPressu upravovali stránky
+i aktuality. Kdo smí na stránku vložit vlastní HTML, může navíc technicky získat
+práva kohokoli dalšího, takže by omezení chránila jen před omylem. Před tím
+chrání historie v gitu: každý commit nese jméno redaktora. Vrácená změna se na
+webu projeví až po novém nasazení.
+
+Kdyby role začaly být potřeba, patří kontrola do obalu metod `put` a `delete`
+v `tina/database.ts`, kudy jdou všechny zápisy. Rozebírat GraphQL dotazy není
+potřeba a v `onDelete` je pozdě, Tina už má dokument smazaný z indexu.
 
 ## 3. Co je potřeba nastavit
 
