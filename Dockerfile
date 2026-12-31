@@ -78,9 +78,6 @@ EXPOSE 4321
 # Statický web i administraci servíruje tentýž proces. Když je potřeba, aby
 # web přežil pád administrace, patří před tohle nginx nebo CDN se statickým
 # `dist/client` — viz docs/17, sekce „Co tahle podoba nasazení obětuje“.
-#
-# Pozor: přítomnost HEALTHCHECK je jedna z podmínek, za kterých Coolify dělá
-# rolling update. Díky indexu uvnitř kontejneru to nevadí.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 	CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4321)+'/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 

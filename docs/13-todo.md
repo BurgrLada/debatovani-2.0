@@ -1,92 +1,22 @@
 # Co zbývá dodělat
 
-_Seřazeno podle toho, co blokuje spuštění. Stav k 31. 8. 2026._
+_Web běží na https://debatovani.cz, spuštění už nic neblokuje. Stav k 31. 12. 2026. Čísla bodů zůstávají, odkazují na ně jiné dokumenty._
 
-## A. Blokuje spuštění
+## A. Provoz
 
-### 0. Newsletter nikam neodesílá
-Patička má pole pro e-mail a tlačítko jako na dnešním webu. Adresa zpracování
-je v nastavení webu prázdná, takže odeslání návštěvníka jen přenese na
-`/kontakt/newsletter/` a **e-mail se nikam neposílá** — pole schválně nemá
-`name`, aby se nedostal ani do adresy.
+### 1. Provozní skripty mimo repozitář
+`nasad-web.sh`, `hlidej-web.sh`, `docker-compose.yml` a konfigurace nginx leží
+jen na serveru ([17-nasazeni.md](17-nasazeni.md)). Kdyby se server ztratil, bylo
+by je potřeba napsat znovu; stojí za to mít v repozitáři kopii bez `.env`.
 
-Dnešní web používá **Ecomail** (widget posílá pole `email`, předponu `ecmw[…]` před odesláním odstraní). Až bude
-známý endpoint, stačí vyplnit „Kam se přihlášení odesílá“ a „Název pole
-s e-mailem“ v nastavení webu ([04-otazky.md](04-otazky.md), otázka 16).
+### 2. Smazat testovací verzi v Coolify
+Je zastavená od 31. 12. 2026. Pokud nebude chybět, v polovině ledna 2027 ji
+smazat i s volume.
 
-### 1. Formuláře nikam neodesílají
-Blok `Formulář` má pole „Kam se formulář odesílá“. Dokud je prázdné, formulář se
-vykreslí, ale odeslání je vypnuté — data by jinak mizela do prázdna. Migrace
-nahradila 4 WPForms formuláře výchozími poli (jméno / e-mail / zpráva), takže je
-potřeba projít stránky `debata`, `debatiada`, `debatni-liga`, `kurzy`,
-`zacnete-debatovat`, `en`, `debatiada-2023-2024`, `debatiada-2024-2025`,
-`debatiada-2025-2026` a doplnit skutečná pole i cílový endpoint.
-
-Souvisí s [04-otazky.md](04-otazky.md) otázkou 15 — mají přihlášky zůstat na
-Google Forms?
-
-### 2. Self-hosted Tina backend
-**Hotovo v kódu, zbývá nasadit.** Administrace se přihlašuje účtem Google
-Workspace přes better-auth, obsah commituje GitHub API, index je SQLite
-soubor vedle procesu a `/api/tina/*` obsluhuje Node proces. Popis
-a zdůvodnění je v [14-autentizace.md](14-autentizace.md).
-
-Před spuštěním zbývá:
-
-- založit OAuth klienta v Google Cloudu (consent screen **Internal**)
-  a vyplnit proměnné podle [.env.example](../.env.example),
-- ~~postavit MongoDB a rozhodnout o zálohách indexu~~ — **odpadlo**,
-  databázový server projekt nemá ([16-migrace-sqlite.md](16-migrace-sqlite.md)).
-  Místo toho stačí **persistentní volume pro `DATA_DIR`** a při nasazení
-  zkopírovat `index-<větev>.sqlite` z buildu (varianta A v docs/16),
-- vytvořit servisní GitHub token pro zápis obsahu,
-- projít celý přihlašovací tok se skutečnými údaji — zatím je ověřené jen
-  to, co jde ověřit bez nich (viz sekce 5 v [14-autentizace.md](14-autentizace.md)),
-- **ověřit `better-sqlite3` v cílovém image** — prebuilt pro Node 24 existuje
-  a lokálně se stáhne, ale na Alpine (musl) není a chtěl by toolchain.
-
-### 3. Knihovna médií
-**Hotovo v kódu, ověřené lokálně.** Self-hosted TinaCMS knihovnu médií
-nedodává — `@tinacms/datalayer` žádný media handler nemá a administrace
-hlásila „Repo-based media isn't available when self-hosting“. Bez toho
-redakce nemůže nahrát obrázek ani dokument, což je blokující.
-
-**Rozhodnuto: média zůstávají v gitu.** Externí úložiště (Cloudflare R2,
-MinIO) se zvažovalo — [06-doporucena-architektura.md](06-doporucena-architektura.md),
-otázka 2 — ale git má média replikovaná v každém klonu a nikdo je nemusí
-zálohovat zvlášť. Cenou je velikost repozitáře (291 MB v 531 souborech).
-
-Chybějící půlku dodává projekt sám:
-
-- `src/lib/media.ts` — práce se soubory; lokálně v pracovní kopii, jinak
-  přes GitHub API stejnou cestou jako obsah,
-- `src/pages/api/media/[...path].ts` — `list`, `raw`, `upload`, `delete`
-  za přihlášením,
-- `tina/media-store.ts` — `MediaStore` napojený přes `media.loadCustomStore`.
-
-Před spuštěním zbývá:
-
-- **projít nahrání a smazání proti skutečnému GitHub tokenu.** Lokální režim
-  je ověřený (výpis, náhled, nahrání s diakritikou v názvu, smazání, odmítnutí
-  cesty ven z kořene); cesta přes GitHub API zatím ne,
-- **rozmyslet commity.** Každý nahraný soubor je vlastní commit, a commit
-  spouští build. Deset obrázků za sebou znamená deset buildů. Pokud to bude
-  vadit, řešením je dávkovat nahrávání přes Git Trees API — zatím to není
-  napsané, protože se neví, jestli to vadí.
-
-### 4. Ověřit přesměrování na produkci
-`src/data/redirects.json` má 356 záznamů a `astro.config.mjs` je předává Astru.
-Node adaptér je obsluhuje jako 301. Pokud se statické HTML bude servírovat
-z cache před Node procesem, musí přesměrování umět i ta vrstva (nginx `map`,
-Cloudflare Rules) — jinak staré odkazy skončí na 404.
-
-### 5. Doběhnout migraci těsně před přepnutím
-Redakce publikuje dál. Skripty jsou opakovatelné, takže se pustí znovu:
-
-```bash
-node scripts/migrate-articles.mjs
-node scripts/migrate-pages.mjs      # bez --force, ruční úpravy se nepřepíšou
-```
+### 3. Commity médií
+Každý nahraný soubor je vlastní commit. Nasazení to nespouští, takže to jen
+plní historii. Kdyby to začalo vadit, řešením je dávkovat nahrávání přes Git
+Trees API.
 
 ## B. Obsah k doplnění
 
@@ -138,7 +68,7 @@ a anglická úvodní stránka. Stejně jako na dnešním webu je ale anglicky je
 
 Zbývá rozhodnout rozsah ([04-otazky.md](04-otazky.md), otázka 8): které další
 stránky přeložit. Přidání je levné — nový soubor v `src/content/page/en/`
-a routa ho sama zveřejní. Otevřené je taky, co s 31 anglickými články
+a routa ho sama zveřejní. Otevřené je taky, co s 34 články
 v rubrice Debate League: dnes leží v české kolekci a ve výpisu `/aktuality/`
 se míchají s českými.
 
@@ -171,16 +101,23 @@ neposílá nic ven a cookie lištu nepotřebuje. Pokud má GA4 zůstat, přibude
 i lišta ([04-otazky.md](04-otazky.md), otázka 22).
 
 ### 16. Osud dalších subdomén
-`elearning.debatovani.cz` vrací HTTP 500 a v navigaci na něj vede odkaz.
-`pds.debatovani.cz` je v menu taky. Ani jedno není součástí tohoto repozitáře
+`elearning.debatovani.cz` vrací HTTP 410 a z navigace už na něj odkaz nevede.
+`pds.debatovani.cz` funguje a v menu je. Ani jedno není součástí tohoto repozitáře
 ([04-otazky.md](04-otazky.md), otázky 7 a 9).
 
 ## D. Hotovo (pro přehled)
 
-- 21 bloků pokrývajících celý dnešní web
+- nasazení na produkci a přepnutí domény
+- formuláře: odesílají e-mail přes `/api/formular/<klíč>`, příjemce určuje server
+  (`src/lib/forms.ts`)
+- newsletter napojený na Ecomail přes `/api/newsletter`
+- přihlašování účtem Google Workspace, zápis obsahu i médií do gitu
+- rubriky jako kolekce s výběrem a hledáním v administraci
+- přenos obsahu z WordPressu k prosinci 2026
+- 22 bloků pokrývajících celý dnešní web
 - anglická verze: routing, přepínač vlaječkou, přeložené rozhraní a úvodní stránka
-- 356 aktualit včetně médií a přesměrování ze starých URL
-- 65 stránek převedených z Elementoru
+- 377 aktualit (368 českých, 9 anglických) včetně médií a přesměrování ze starých URL
+- 67 stránek
 - kolekce `person` (10 osob), `partner` (8), `club` (4 vzorky)
 - homepage zrekonstruovaná ručně jako referenční stránka
 - Portál debatování přenesený 1:1 i s vlastním JS

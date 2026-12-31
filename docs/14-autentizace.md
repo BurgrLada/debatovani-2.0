@@ -1,6 +1,6 @@
 # Přihlašování do administrace
 
-_Stav k 31. 8. 2026._
+_Stav k 31. 12. 2026._
 
 Do administrace se chodí **účtem Google Workspace na doméně `debatovani.cz`**.
 Přihlašování obsluhuje [better-auth](https://www.better-auth.com), jediným
@@ -12,9 +12,8 @@ u Googlu tak jako tak, odchod člověka z organizace mu přístup odebere sám
 a redakce nemusí zakládat účty na GitHubu.
 
 **Cena té změny:** Tina nemá GitHub token přihlášeného člověka, takže obsah
-commituje jeden servisní účet. V historii repozitáře proto **nejsou vidět
-jednotliví redaktoři** — kdo změnu udělal, se dá dohledat jen v logu
-přihlášení.
+commituje jeden servisní účet. Kdo změnu udělal, je proto napsané ve zprávě
+commitu (`Upravil: …`), ne v jeho autorovi.
 
 ## 1. Tři vrstvy, které rozhodují o přístupu
 
@@ -41,7 +40,7 @@ z domény“) by z překlepu v konfiguraci udělal otevřené dveře.
 
 Vlastní rozhraní pro správu přístupů **není a je to záměr** — kdo edituje
 web, nemá tím měnit, kdo se do něj dostane. Přidání člověka je úprava
-`AUTH_ALLOWED_EMAILS` a restart Node procesu.
+`AUTH_ALLOWED_EMAILS` a znovuvytvoření kontejneru ([17-nasazeni.md](17-nasazeni.md)).
 
 **Role nejsou, všichni povolení mají stejná práva** (rozhodnuto 30. 12. 2026).
 Redaktorů je kolem deseti, znají se a ve WordPressu upravovali stránky
@@ -122,9 +121,8 @@ prohlížeč                       Node proces                     vně
                                 (ověří relaci a allowlist)
 ```
 
-Statický web stojí mimo tenhle obrázek: vygeneruje se při buildu a servíruje
-se z cache. Když Node proces spadne, web běží dál a nedostupná je jen
-administrace.
+Web vykresluje tentýž Node proces z indexu obsahu. Když spadne, nedostupná je
+administrace i web ([18-okamzita-publikace.md](18-okamzita-publikace.md)).
 
 ### Dvě věci, které jsou proti obvyklému návodu jinak
 
@@ -140,32 +138,18 @@ pro `IncomingMessage`/`ServerResponse`; překlad je v
 `src/pages/api/tina/[...routes].ts`. Handler je nenáročný, takže stačí tenký
 obal místo skutečného Node serveru vedle Astra.
 
-## 5. Co je ověřené a co ne
+## 5. Co je ověřené
 
-Ověřené proti skutečnému OAuth klientovi (1. 9. 2026):
-
-- **Přihlášení projde celé** — od `/admin` přes Google až po funkční
-  administraci. Účet vznikl v databázi s `emailVerified: true`, napojený na
-  `providerId: "google"`. _Ověřeno ještě proti MongoDB; po přechodu na SQLite
-  se to musí zopakovat se skutečným OAuth klientem._
-- Tina API **bez relace i s podvrženou cookie vrací 401**. _Přeověřeno nad
-  SQLite 2. 9. 2026 proti sestavenému serveru._
+- Přihlášení účtem Google od `/admin` až po funkční administraci (1. 9. 2026).
+- Zápis obsahu přes GitHub API: úpravy z administrace jsou v historii `main`
+  jako commity `obsah: …` s podpisem redaktora.
+- Na produkci vrací `/api/tina/gql` i `/api/media/list` bez relace **401**
+  (31. 12. 2026).
 - Allowlist odmítá všechny zkoušené varianty cizích adres, včetně adresy,
   kde je povolená doména jen předponou (`…@debatovani.cz.zly.cz`).
-- Self-hosted build proběhne celý: obsah se naindexuje do `index-main.sqlite`
-  a statický web se vygeneruje. _Přeověřeno 2. 9. 2026: 453 HTML souborů,
-  obsahově shodných s buildem ze souborů._
-- **Schéma `auth.sqlite` vzniká samo** při prvním požadavku na `/api/auth/*`
-  a `getMigrations()` je idempotentní — druhý běh nedělá nic.
+- Schéma `auth.sqlite` vzniká samo při prvním požadavku na `/api/auth/*`
+  a opakované spuštění nic nemění.
 
-Zatím neověřené:
-
-- **Zápis obsahu přes GitHub API.** Otestováno bylo čtení a indexace, ne
-  commit — ten potřebuje skutečný servisní token.
-- **Lokální režim po téhle změně.** `pnpm dev` teď posílá administraci na
-  `/api/tina/gql` i při vývoji, aby se lokálně jezdilo po stejné cestě jako
-  v produkci. Vyžaduje to běžící `astro dev` vedle `tinacms dev` — což
-  `pnpm dev` dělá, ale stojí za to to při prvním spuštění projít.
-- **Provoz na doméně.** Zkoušelo se na `localhost`; na ostrém originu bude
-  cookie `Secure` a `BETTER_AUTH_URL` musí sedět s adresou, přes kterou se
-  k webu přistupuje, jinak Google odmítne návrat.
+Když přihlášení po změně domény nebo adresy přestane fungovat, zkontrolujte,
+že `BETTER_AUTH_URL` sedí s adresou, přes kterou se k webu přistupuje, a že je
+stejná návratová adresa zapsaná v Google Cloudu.

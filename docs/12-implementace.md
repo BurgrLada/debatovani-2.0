@@ -1,25 +1,26 @@
 # Implementace — co je hotové a jak to funguje
 
-_Stav k 31. 8. 2026. Navazuje na [06-doporucena-architektura.md](06-doporucena-architektura.md); tady je popsané, co z návrhu reálně stojí v repozitáři._
+_Stav k 31. 12. 2026. Navazuje na [06-doporucena-architektura.md](06-doporucena-architektura.md); tady je popsané, co z návrhu reálně stojí v repozitáři._
 
 ## 1. Co běží
 
 | Vrstva | Řešení |
 |---|---|
-| Framework | Astro 7, `output: 'static'` + Node adaptér (standalone) |
-| CMS | TinaCMS 3, **lokální režim** — obsah v gitu, žádný cloud ani databáze |
+| Framework | Astro 7 + Node adaptér (standalone); obsahové stránky se vykreslují na vyžádání ([18](18-okamzita-publikace.md)) |
+| CMS | TinaCMS 3 self-hosted — obsah v gitu, index v SQLite souboru, žádný cloud ani databázový server |
 | Styly | Tailwind 4 nad vlastními tokeny (`src/styles/tokens.css`) |
 | Písma | self-hosted Poppins + Roboto (`@fontsource`) |
 | Ikony | `astro-icon` + Font Awesome 6 sady přes Iconify |
 | Jazyky | čeština na kořeni, angličtina pod `/en/`; přepínač vlaječkou v hlavičce |
-| Obsah | 63 stránek, 356 aktualit, 10 osob, 8 partnerů, 4 vzorové kluby |
+| Obsah | 67 stránek, 377 aktualit, 18 rubrik, 10 osob, 8 partnerů, 4 vzorové kluby |
 
 Spuštění:
 
 ```bash
-pnpm dev      # tinacms dev + astro dev; admin na /admin, web na :4321
-pnpm build    # tinacms build --local + astro build
-pnpm check    # astro check (typy)
+pnpm dev          # tinacms dev + astro dev; admin na /admin, web na :4321
+pnpm build        # produkční build včetně indexu v SQLite
+pnpm build:local  # build z lokálních souborů, bez indexu
+pnpm check        # astro check (typy)
 ```
 
 `pnpm dev` musí běžet v terminálu s TTY. Bez něj se `astro dev` sám odpojí na
@@ -33,7 +34,7 @@ tina/collections/     schéma CMS — page, article, category, project, person, 
   blocks.ts           jediný seznam bloků, ze kterých se skládají stránky
 src/
   components/
-    blocks/           21 bloků: <Blok>.astro + <blok>.template.ts vedle sebe
+    blocks/           22 bloků: <Blok>.astro + <blok>.template.ts vedle sebe
     ui/               Container, Section, Button, Heading, ArticleCard…
     layout/           Header, Footer, PageTitle, BaseHead
     islands/          obsah editovatelných oblastí pro vizuální editaci
@@ -41,12 +42,13 @@ src/
   lib/data.ts         načítání z Tiny + odvozené typy
   lib/i18n.ts         jazyky, prefixy v URL a popisky rozhraní
   lib/events.ts       napojení na debata21 API
+  lib/forms.ts        odesílání formulářů a přihlášek k newsletteru
   lib/islands.ts      registr editovatelných oblastí
   pages/              routy; `[...path].astro` mapuje cestu souboru na URL
   pages/portal/       Portál debatování — přenesený 1:1, mimo blokový systém
   styles/tokens.css   **jediné místo s hex hodnotami barev**
   styles/motion.css   pohyb a efekty (objevování bloků, hovery)
-scripts/              migrace z WordPressu (opakovatelná)
+scripts/              migrace z WordPressu, úpravy administrace, údržba indexu
 ```
 
 ### Blok = komponenta + schéma
@@ -79,12 +81,12 @@ zahodí.
 
 ## 4. Migrace z WordPressu
 
-Skripty jsou **opakovatelné** — redakce publikuje dál, dokud se web nepřepne,
-takže se před spuštěním pustí znovu.
+**Migrace je uzavřená a skripty se nemají pouštět znovu** — přepsaly by ruční
+úpravy článků z prosince 2026. Popis zůstává kvůli tomu, co bylo potřeba ošetřit.
 
 ```bash
-node scripts/migrate-articles.mjs          # 356 aktualit + média + redirecty
-node scripts/migrate-pages.mjs --force     # 65 stránek z Elementoru do bloků
+node scripts/migrate-articles.mjs          # aktuality + média + redirecty
+node scripts/migrate-pages.mjs --force     # stránky z Elementoru do bloků
 node scripts/extract-people.mjs            # jednorázově: lidé do kolekce person
 ```
 
@@ -110,13 +112,9 @@ Co skripty řeší, protože to jinak tiše rozbije obsah:
 
 ## 5. Vizuální editace
 
-`/admin` běží z lokálního Tina serveru. Stránka se v editoru překresluje po
+Administrace je na `/admin/index.html`. Stránka se v editoru překresluje po
 částech přes registr v `src/lib/islands.ts` a `/tina-island/[name]`. Přidání
 editovatelné oblasti = jeden záznam v registru.
-
-`/tina-island/*` je jediná routa, která potřebuje Node proces
-(`prerender = false`). Zbytek webu je statické HTML — když Node spadne, web
-běží dál.
 
 Editovatelné jsou tři oblasti: **stránka**, **hlavička** a **patička**.
 Hlavička a patička musí být v `Base.astro` obalené v `<TinaIsland>` — bez toho
@@ -262,3 +260,14 @@ Nutné odchylky: obrázky a PDF ukazují na lokální kopie, odkazy na vlastní 
 jsou relativní, zmizely `_gl` parametry Google Analytics a aktuality se načítají
 z `/portal/news.json` (stejný tvar dat jako `wp-json`), aby portál přežil
 vypnutí WordPressu.
+
+## 9. Rubriky
+
+Seznam rubrik je kolekce `category` a spravuje se v administraci. Článek ale
+ukládá **název** rubriky, ne odkaz na její soubor, takže se přejmenování ani
+smazání do existujících článků nepropíše. Výběr s hledáním je v
+`tina/category-picker.tsx`, používá ho článek i blok „Výpis aktualit“.
+
+Rubrika „Portál“ má v kódu pevné jméno (`src/pages/portal/news.json.ts`), podle
+kterého si Portál debatování vybírá aktuality. Přejmenovat ji jen v administraci
+nestačí.

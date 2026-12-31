@@ -2,7 +2,7 @@
 
 Redesign webu Asociace debatních klubů z.s. (https://debatovani.cz).
 
-**Fáze:** implementace běží. Web stojí na Astru + TinaCMS, obsah je zmigrovaný z WordPressu. Co zbývá dodělat, je v [docs/13-todo.md](docs/13-todo.md); jak to funguje, popisuje [docs/12-implementace.md](docs/12-implementace.md).
+**Stav:** web běží na https://debatovani.cz (Astro + TinaCMS, obsah převedený z WordPressu). Nasazuje se ručně, viz [docs/17-nasazeni.md](docs/17-nasazeni.md). Co zbývá dodělat, je v [docs/13-todo.md](docs/13-todo.md); jak to funguje, popisuje [docs/12-implementace.md](docs/12-implementace.md).
 
 ## Rychlý start
 
@@ -53,30 +53,31 @@ node scripts/migrate-pages.mjs
 | [docs/14-autentizace.md](docs/14-autentizace.md) | **Přihlašování do administrace** — Google Workspace přes better-auth, kdo smí dovnitř, co nastavit |
 | [docs/15-tinacms-vs-decap.md](docs/15-tinacms-vs-decap.md) | **TinaCMS vs. Decap** — zpětné ověření volby proti hotové implementaci: co by odchod ušetřil, co by stál |
 | [docs/16-migrace-sqlite.md](docs/16-migrace-sqlite.md) | **Migrace na SQLite** — odchod od MongoDB k jedinému Node procesu: postup, ověření, nasazení |
-| [docs/17-nasazeni-coolify.md](docs/17-nasazeni-coolify.md) | **Nasazení na Coolify** — Dockerfile, proměnné, persistentní volume, na co si dát pozor |
+| [docs/17-nasazeni.md](docs/17-nasazeni.md) | **Nasazení** — server, proměnné, data, postup a kontroly po nasazení |
 | [docs/18-okamzita-publikace.md](docs/18-okamzita-publikace.md) | **Okamžitá publikace** — proč web přešel ze statického buildu na vykreslování na vyžádání a co to stálo |
 
 ## Rozhodnutá architektura
 
 **Astro 7 + TypeScript + TinaCMS self-hosted, všechno v jednom projektu.**
 
-- Web je **statické HTML** (`output: 'static'` + adaptér), servírované z cache.
 - Administrace i obsahové stránky běží v **jednom Node procesu**. Stránky se vykreslují na vyžádání z indexu a proces jim před sebou drží cache, kterou uložení v administraci zahodí — změna je proto vidět hned ([docs/18](docs/18-okamzita-publikace.md)). Cenou je, že pád procesu shodí i web.
 - Obsah je v **gitu** (Markdown/MDX + JSON), index je SQLite soubor vedle procesu — **databázový server projekt nemá**. Média jsou v gitu taky, přes vlastní knihovnu (`src/lib/media.ts`), protože self-hosted Tina žádnou nedodává.
-- Bloky jsou **`.astro` komponenty se Zod schématem** — editor je jen nadstavba, která do nich sype data.
+- Bloky jsou **`.astro` komponenty se schématem pro TinaCMS** — editor je jen nadstavba, která do nich sype data.
 - **Rozdělení administrace do samostatné služby je varianta do budoucna**, ne výchozí stav. Sáhne se po ní, až začne vadit redeploy uprostřed editace, kolize React verzí (Puck) nebo sdílené prostředí s přístupovými údaji. Migrace je levná, proto se neřeší dopředu.
 - **Inicializace: nejdřív Astro, pak `@tinacms/cli init`** — ne `create-tina-app`. Detaily a pořadí kroků v [docs/06](docs/06-doporucena-architektura.md), sekce 4.
-- **GitHub Actions** spouští buildy, do administrace se chodí **účtem Google Workspace** (better-auth, jen doména `debatovani.cz`), média zůstávají **v gitu** ([docs/06](docs/06-doporucena-architektura.md), otázka 2). Podrobnosti v [docs/14](docs/14-autentizace.md).
+- Do administrace se chodí **účtem Google Workspace** (better-auth, jen doména `debatovani.cz`), média zůstávají **v gitu** ([docs/06](docs/06-doporucena-architektura.md), otázka 2). Podrobnosti v [docs/14](docs/14-autentizace.md).
 - **Adresářová konvence pro jazyky od začátku** (`content/<kolekce>/<jazyk>/…`), i když se o rozsahu anglické verze rozhodne později.
 - **Portál debatování je rozšíření** — obsahový model ani routing hlavního webu se od něj neodvozují.
 - **Design tokeny jsou hotové** — [docs/11](docs/11-design-tokeny.md). Značku tvoří limetka `#C8DA2B`, modrá `#00B2EF`, oranžová `#F6862F` a uhel `#15191C`. Písma: Poppins (nadpisy) + Roboto (text), self-hosted, Roboto Slab se vypustil.
 - **Paleta zůstala 1:1 včetně pastelové linie**, protože zadáním je věrná rekonstrukce. Tokeny jsou ale dvouvrstvé — přebarvení webu je změna jednoho souboru. Přechod na kontrastní varianty podle [docs/11](docs/11-design-tokeny.md) sekce 2 je otevřený úkol ([docs/13](docs/13-todo.md), bod 12).
 - **Portál debatování je přenesený 1:1** včetně vlastního JS — stojí mimo blokový systém, protože i na starém webu stál mimo šablonu.
-- **Web je dvojjazyčný**: čeština na kořeni, angličtina pod `/en/`, přepínač vlaječkou v hlavičce. Anglicky je zatím úvodní stránka a celé rozhraní — stejný rozsah jako dnes, jen připravený na rozšíření.
+- **Web je dvojjazyčný**: čeština na kořeni, angličtina pod `/en/`, přepínač vlaječkou v hlavičce. Anglicky je zatím úvodní stránka, devět aktualit a celé rozhraní.
 
 ## Rychlé shrnutí analýzy
 
-- Současný web: WordPress 7.0.2 + **Elementor 3.12.1** (aktuální řada 4.2.3 — zaostání ~3 roky), šablona `alone`, 357 článků, 67 stránek.
+_Popisuje původní web před přechodem (srpen 2026)._
+
+- Původní web: WordPress 7.0.2 + **Elementor 3.12.1** (aktuální řada 4.2.3 — zaostání ~3 roky), šablona `alone`, 357 článků, 67 stránek.
 - Výkon: 166 kB HTML, 28 CSS + 30 JS souborů, ~2,5 MB assetů na homepage.
 - Akce a přihlášky běží mimo WordPress na vlastním API `api-prod.debata21.cz` (Lumen/Laravel), dnes tažené klientským JS vlepeným do Elementoru.
 - Mapa klubů = Google My Maps embed, dokumenty = Google Drive, přihlášky = Google Forms.

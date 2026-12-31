@@ -1,5 +1,7 @@
 # Migrace z MongoDB na SQLite
 
+> **Hotovo a v provozu.** Dokument popisuje plán a průběh migrace ze září 2026; věci v něm označené jako zbývající nebo neověřené už platit nemusí. Současný stav je v [14-autentizace.md](14-autentizace.md) a [17-nasazeni.md](17-nasazeni.md).
+
 _Architektonická změna rozhodnutá v sekci 9 dokumentu [15-tinacms-vs-decap.md](15-tinacms-vs-decap.md). Stav k 2. 9. 2026. **Zapracováno** ve worktree `sqlite-migrace` (větev `worktree-sqlite-migrace`); co je ověřené, je v sekci 6._
 
 **Cíl: k provozu webu stačí jediný Node proces.** Žádný databázový server, žádná druhá služba, kterou je potřeba nasadit, zálohovat a hlídat. Index TinaCMS i účty better-authu se přesunou do dvou souborů v jednom adresáři.

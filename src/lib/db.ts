@@ -15,7 +15,7 @@
  *    a ztráta znamená přeindexování, ne ztrátu dat.
  *
  * Rozdělení není kosmetické. Kdyby index ležel na sdíleném volume, dva
- * kontejnery při rolling update (Coolify pouští nový vedle starého) by sáhly
+ * kontejnery při výměně verze (nový naběhne vedle starého) by sáhly
  * na týž soubor — a nový by ten starý přepsal verzí z buildu i s jeho
  * žurnálem. Když má každý kontejner index u sebe, tenhle překryv nikoho
  * nezajímá a na volume zbude jediný soubor, který je opravdu potřeba udržet.
