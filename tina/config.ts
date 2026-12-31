@@ -2,6 +2,7 @@ import { defineConfig, LocalAuthProvider } from 'tinacms';
 import { GoogleWorkspaceAuthProvider } from './auth-provider';
 import { PageCollection } from './collections/page';
 import { ArticleCollection } from './collections/article';
+import { CategoryCollection } from './collections/category';
 import { ProjectCollection } from './collections/project';
 import { PersonCollection } from './collections/person';
 import { ClubCollection } from './collections/club';
@@ -49,6 +50,7 @@ export default defineConfig({
 		collections: [
 			PageCollection,
 			ArticleCollection,
+			CategoryCollection,
 			ProjectCollection,
 			PersonCollection,
 			ClubCollection,

@@ -29,7 +29,7 @@ a `astro dev --background` zvlášť.
 ## 2. Struktura
 
 ```
-tina/collections/     schéma CMS — page, article, project, person, club, partner, global
+tina/collections/     schéma CMS — page, article, category, project, person, club, partner, global
   blocks.ts           jediný seznam bloků, ze kterých se skládají stránky
 src/
   components/

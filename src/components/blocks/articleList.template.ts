@@ -1,4 +1,5 @@
 import type { Template } from 'tinacms';
+import { CategoryField } from '../../../tina/category-picker';
 import { headingFields, sectionFields } from './_shared';
 
 export const articleListBlockSchema: Template = {
@@ -12,8 +13,9 @@ export const articleListBlockSchema: Template = {
 		{
 			type: 'string',
 			name: 'category',
-			label: 'Jen z rubriky (slug)',
+			label: 'Jen z rubriky',
 			description: 'Prázdné = ze všech rubrik.',
+			ui: { component: CategoryField },
 		},
 		{ type: 'boolean', name: 'showMore', label: 'Zobrazit odkaz na všechny aktuality' },
 		...sectionFields(),
